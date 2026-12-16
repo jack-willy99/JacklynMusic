@@ -77,3 +77,6 @@ flutter:
     - family: paytoneOne
       fonts:
         - asset: assets/fonts/paytone/PaytoneOne-Regular.ttf
+    - family: Minecraft
+      fonts:
+        - asset: assets/fonts/minecraft/VT323-Regular.ttf

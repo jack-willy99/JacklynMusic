@@ -73,6 +73,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       : (isPureBlack ? const Color(0xFF14181C) : _deepslateElevated);
 
   return ThemeData(
+    fontFamily: 'Minecraft',
     scaffoldBackgroundColor: bgColor,
     colorScheme: effectiveColorScheme,
     cardColor: cardBgColor,
@@ -92,7 +93,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       centerTitle: true,
       titleTextStyle: TextStyle(
         fontSize: 26,
-        fontFamily: 'paytoneOne',
+        fontFamily: 'Minecraft',
         fontWeight: FontWeight.w700,
         color: effectiveColorScheme.primary,
         letterSpacing: 1.0,
