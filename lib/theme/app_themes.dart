@@ -1,24 +1,3 @@
-/*
- *     Copyright (C) 2026 Valeri Gokadze
- *
- *     Musify is free software: you can redistribute it and/or modify
- *     it under the terms of the GNU General Public License as published by
- *     the Free Software Foundation, either version 3 of the License, or
- *     (at your option) any later version.
- *
- *     Musify is distributed in the hope that it will be useful,
- *     but WITHOUT ANY WARRANTY; without even the implied warranty of
- *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *     GNU General Public License for more details.
- *
- *     You should have received a copy of the GNU General Public License
- *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
- */
-
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/services/settings_manager.dart';
@@ -26,19 +5,34 @@ import 'package:musify/services/settings_manager.dart';
 ThemeMode themeMode = getThemeMode(themeModeSetting);
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
-const _pureBlack = Color(0xFF000000);
-const _pureBlackElevated = Color(0xFF0A0A0A);
-const _pureBlackContainer = Color(0xFF121212);
-const _pureBlackContainerHigh = Color(0xFF1A1A1A);
+// Minecraft Deepslate & Block Palette
+const _deepslateBg = Color(0xFF14181C);
+const _deepslateElevated = Color(0xFF1F252B);
+const _deepslateContainer = Color(0xFF283038);
+const _deepslateContainerHigh = Color(0xFF323C46);
+const _blockBorderDark = Color(0xFF4A5560);
+const _blockBorderLight = Color(0xFF5D6A75);
+const _emerald = Color(0xFF17DD62);
+const _lanternGold = Color(0xFFFFB732);
 
-ColorScheme _withPureBlackSurfaces(ColorScheme scheme) => scheme.copyWith(
-  surface: _pureBlack,
-  surfaceDim: _pureBlack,
-  surfaceContainerLowest: _pureBlack,
-  surfaceContainerLow: _pureBlackElevated,
-  surfaceContainer: _pureBlackContainer,
-  surfaceContainerHigh: _pureBlackContainerHigh,
-  surfaceContainerHighest: _pureBlackContainerHigh,
+ColorScheme _withMinecraftDarkSurfaces(ColorScheme scheme) => scheme.copyWith(
+  primary: _emerald,
+  onPrimary: const Color(0xFF071A0E),
+  primaryContainer: const Color(0xFF134726),
+  onPrimaryContainer: const Color(0xFFA8FFD0),
+  secondary: _lanternGold,
+  onSecondary: const Color(0xFF211600),
+  secondaryContainer: const Color(0xFF4A3408),
+  onSecondaryContainer: const Color(0xFFFFE29A),
+  surface: _deepslateBg,
+  surfaceDim: _deepslateBg,
+  surfaceContainerLowest: const Color(0xFF0E1114),
+  surfaceContainerLow: _deepslateElevated,
+  surfaceContainer: _deepslateContainer,
+  surfaceContainerHigh: _deepslateContainerHigh,
+  surfaceContainerHighest: const Color(0xFF3B4652),
+  outline: _blockBorderDark,
+  outlineVariant: const Color(0xFF36404A),
 );
 
 Brightness getBrightnessFromThemeMode(ThemeMode mode) => switch (mode) {
@@ -57,26 +51,26 @@ ThemeMode getThemeMode(int themeModeIndex) {
 }
 
 ThemeData getAppTheme(ColorScheme colorScheme) {
-  final base = colorScheme.brightness == Brightness.light
-      ? ThemeData.light()
-      : ThemeData.dark();
-
   final isLight = colorScheme.brightness == Brightness.light;
-  final isPureBlack =
-      colorScheme.brightness == Brightness.dark && usePureBlackColor.value;
+  final base = isLight ? ThemeData.light() : ThemeData.dark();
+
+  final isPureBlack = !isLight && usePureBlackColor.value;
+  final borderColor = isLight ? _blockBorderLight : _blockBorderDark;
+
+  final effectiveColorScheme = isLight
+      ? colorScheme.copyWith(
+          primary: const Color(0xFF139E46),
+          secondary: const Color(0xFFC98A10),
+        )
+      : _withMinecraftDarkSurfaces(colorScheme);
 
   final bgColor = isLight
-      ? colorScheme.surface
-      : (isPureBlack ? _pureBlack : null);
+      ? effectiveColorScheme.surface
+      : (isPureBlack ? const Color(0xFF0B0E11) : _deepslateBg);
 
   final cardBgColor = isLight
-      ? colorScheme.surfaceContainerLow
-      : (isPureBlack ? _pureBlackElevated : null);
-
-  // modified color scheme for pure black theme
-  final effectiveColorScheme = isPureBlack
-      ? _withPureBlackSurfaces(colorScheme)
-      : colorScheme;
+      ? effectiveColorScheme.surfaceContainerLow
+      : (isPureBlack ? const Color(0xFF14181C) : _deepslateElevated);
 
   return ThemeData(
     scaffoldBackgroundColor: bgColor,
@@ -85,74 +79,112 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     cardTheme: base.cardTheme.copyWith(
       elevation: 0,
       color: cardBgColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: borderColor, width: 2),
+      ),
     ),
     appBarTheme: base.appBarTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: isLight ? bgColor : _deepslateElevated,
       foregroundColor: effectiveColorScheme.primary,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(
-        fontSize: 30,
+        fontSize: 26,
         fontFamily: 'paytoneOne',
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w700,
         color: effectiveColorScheme.primary,
-        letterSpacing: -0.5,
+        letterSpacing: 1.0,
       ),
-      toolbarHeight: 64,
+      toolbarHeight: 62,
       iconTheme: IconThemeData(
-        color: effectiveColorScheme.onSurfaceVariant,
+        color: effectiveColorScheme.onSurface,
         size: 24,
       ),
       actionsIconTheme: IconThemeData(
-        color: effectiveColorScheme.onSurfaceVariant,
+        color: effectiveColorScheme.onSurface,
         size: 24,
       ),
     ),
     listTileTheme: base.listTileTheme.copyWith(
-      textColor: effectiveColorScheme.primary,
+      textColor: effectiveColorScheme.onSurface,
       iconColor: effectiveColorScheme.primary,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ),
     sliderTheme: base.sliderTheme.copyWith(
       year2023: false,
-      trackHeight: 12,
-      thumbSize: WidgetStateProperty.all(const Size(6, 30)),
+      trackHeight: 10,
+      thumbSize: WidgetStateProperty.all(const Size(10, 26)),
+      activeTrackColor: effectiveColorScheme.primary,
+      inactiveTrackColor: _deepslateContainerHigh,
+      thumbColor: _lanternGold,
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
-      backgroundColor: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? _pureBlackElevated : null),
+      backgroundColor: cardBgColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: borderColor, width: 2),
+      ),
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       filled: true,
       isDense: true,
       fillColor: isLight
-          ? colorScheme.surfaceContainerHighest
-          : (isPureBlack
-                ? _pureBlackContainerHigh
-                : colorScheme.surfaceContainerHigh),
+          ? effectiveColorScheme.surfaceContainerHighest
+          : _deepslateContainer,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: borderColor, width: 2),
       ),
-      contentPadding: const EdgeInsets.fromLTRB(18, 14, 20, 14),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: borderColor, width: 2),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: effectiveColorScheme.primary, width: 2),
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
     ),
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? _pureBlackContainer : null),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      backgroundColor: cardBgColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: borderColor, width: 2),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: borderColor, width: 2),
+        ),
+        elevation: 0,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: effectiveColorScheme.primary, width: 2),
+        ),
+        elevation: 0,
+      ),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: isLight ? bgColor : _deepslateElevated,
       elevation: 0,
-      height: 70,
+      height: 68,
       indicatorColor: effectiveColorScheme.primaryContainer,
+      indicatorShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: effectiveColorScheme.primary, width: 2),
+      ),
       iconTheme: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return IconThemeData(
-            color: effectiveColorScheme.onPrimaryContainer,
+            color: effectiveColorScheme.primary,
             size: 24,
           );
         }
@@ -164,9 +196,9 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return TextStyle(
-            color: effectiveColorScheme.onSurface,
+            color: effectiveColorScheme.primary,
             fontSize: 12,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           );
         }
         return TextStyle(
@@ -177,11 +209,15 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       }),
     ),
     navigationRailTheme: base.navigationRailTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: isLight ? bgColor : _deepslateElevated,
       elevation: 0,
       indicatorColor: effectiveColorScheme.primaryContainer,
+      indicatorShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: effectiveColorScheme.primary, width: 2),
+      ),
       selectedIconTheme: IconThemeData(
-        color: effectiveColorScheme.onPrimaryContainer,
+        color: effectiveColorScheme.primary,
         size: 24,
       ),
       unselectedIconTheme: IconThemeData(
@@ -189,9 +225,9 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         size: 24,
       ),
       selectedLabelTextStyle: TextStyle(
-        color: effectiveColorScheme.onSurface,
+        color: effectiveColorScheme.primary,
         fontSize: 12,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
       ),
       unselectedLabelTextStyle: TextStyle(
         color: effectiveColorScheme.onSurfaceVariant,
@@ -200,32 +236,30 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       ),
     ),
     popupMenuTheme: base.popupMenuTheme.copyWith(
-      color: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? _pureBlackContainer : null),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: cardBgColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: borderColor, width: 2),
+      ),
     ),
     dividerTheme: base.dividerTheme.copyWith(
-      color: effectiveColorScheme.outlineVariant,
-      thickness: 1,
+      color: borderColor,
+      thickness: 1.5,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: effectiveColorScheme.secondaryContainer,
-      closeIconColor: effectiveColorScheme.onSecondaryContainer,
-      contentTextStyle: TextStyle(
-        color: effectiveColorScheme.onSecondaryContainer,
-        fontWeight: FontWeight.w500,
+      backgroundColor: _deepslateContainer,
+      closeIconColor: _lanternGold,
+      contentTextStyle: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
       ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: effectiveColorScheme.outlineVariant,
-          width: 0.2,
-        ),
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: effectiveColorScheme.primary, width: 2),
       ),
       elevation: 0,
-      actionTextColor: effectiveColorScheme.secondary,
+      actionTextColor: _lanternGold,
     ),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     useMaterial3: true,

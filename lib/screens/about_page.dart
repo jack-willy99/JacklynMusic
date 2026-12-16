@@ -16,7 +16,7 @@
  *
  *
  *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
+ *     please visit: https://github.com/jack-willy99/JacklynMusic/Musify
  */
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -44,7 +44,7 @@ class AboutPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Musify',
+                    'JacklynMusic',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.primary,
                       fontSize: 36,
@@ -143,7 +143,7 @@ class AboutPage extends StatelessWidget {
                           icon: FluentIcons.code_24_filled,
                           tooltip: 'Github',
                           onPressed: () {
-                            launchURL(Uri.parse('https://github.com/gokadzev'));
+                            launchURL(Uri.parse('https://github.com/jack-willy99/JacklynMusic'));
                           },
                         ),
                         const SizedBox(width: 8),
