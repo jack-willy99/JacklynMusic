@@ -691,17 +691,17 @@ bool _looksLikeSingleSong(Video video) {
 }
 
 /// Up to [limit] songs related to [songYtId] using breadth-first chaining
-/// so the queue can be filled with 100+ songs in one go.
+/// so the queue can be filled with 150 songs in one go.
 Future<List>> getSimilarSongs(
   String songYtId, {
   Set<String> excludedYtIds = const {},
-  int limit = 100,
+  int limit = 150,
 }) async {
   final results = >[];
   final seen = Set<String>.from(excludedYtIds)..add(songYtId);
   final toExplore = <String>[songYtId];
   var rounds = 0;
-  const maxRounds = 8;
+  const maxRounds = 12;
 
   try {
     while (toExplore.isNotEmpty && results.length < limit && rounds < maxRounds) {

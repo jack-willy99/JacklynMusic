@@ -926,9 +926,9 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
           await getSimilarSongs(
             baseYtid,
             excludedYtIds: knownYtids,
-            limit: 100,
+            limit: 150,
           ).timeout(
-            const Duration(seconds: 45),
+            const Duration(seconds: 60),
             onTimeout: () {
               logger.log('Background song fetch timed out');
               return >[];
@@ -1844,7 +1844,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
   @override
   Future<void> fastForward() {
-    final target = audioPlayer.position + const Duration(seconds: 45);
+    final target = audioPlayer.position + const Duration(seconds: 60);
     final trackDuration = audioPlayer.duration;
     final clamped = (trackDuration != null && target > trackDuration)
         ? trackDuration
@@ -1854,7 +1854,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
   @override
   Future<void> rewind() {
-    final target = audioPlayer.position - const Duration(seconds: 45);
+    final target = audioPlayer.position - const Duration(seconds: 60);
     final clamped = target < Duration.zero ? Duration.zero : target;
     return seek(clamped);
   }
