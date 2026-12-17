@@ -690,6 +690,48 @@ bool _looksLikeSingleSong(Video video) {
   return duration >= _autoPickMinDuration && duration <= _autoPickMaxDuration;
 }
 
+/// Up to [limit] songs related to [songYtId] using breadth-first chaining
+/// so the queue can be filled with 100+ songs in one go.
+Future<List>> getSimilarSongs(
+  String songYtId, {
+  Set<String> excludedYtIds = const {},
+  int limit = 100,
+}) async {
+  final results = >[];
+  final seen = Set<String>.from(excludedYtIds)..add(songYtId);
+  final toExplore = <String>[songYtId];
+  var rounds = 0;
+  const maxRounds = 8;
+
+  try {
+    while (toExplore.isNotEmpty && results.length < limit && rounds < maxRounds) {
+      final currentId = toExplore.removeAt(0);
+      rounds++;
+
+      final song = await ytClient.videos.get(currentId);
+      final relatedSongs = await ytClient.videos.getRelatedVideos(song) ?? [];
+
+      for (final video in relatedSongs) {
+        if (!_looksLikeSingleSong(video)) continue;
+        final candidate = returnSongLayout(0, video);
+        final id = candidate['ytid']?.toString();
+        if (id != null && id.isNotEmpty && seen.add(id)) {
+          results.add(candidate);
+          toExplore.add(id);
+          if (results.length >= limit) break;
+        }
+      }
+    }
+  } catch (e, stackTrace) {
+    logger.log(
+      'Error while fetching similar songs:',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+  return results;
+}
+
 /// The first song related to [songYtId] whose ytid is not in [excludedYtIds].
 Future<Map<String, dynamic>?> getSimilarSong(
   String songYtId, {

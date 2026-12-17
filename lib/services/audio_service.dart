@@ -922,12 +922,16 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
         if (song['ytid'] != null) knownYtids.add(song['ytid'].toString());
       }
 
-      final recommended =
-          await getSimilarSong(baseYtid, excludedYtIds: knownYtids).timeout(
-            const Duration(seconds: 10),
+      final recommendedList =
+          await getSimilarSongs(
+            baseYtid,
+            excludedYtIds: knownYtids,
+            limit: 100,
+          ).timeout(
+            const Duration(seconds: 45),
             onTimeout: () {
               logger.log('Background song fetch timed out');
-              return null;
+              return >[];
             },
           );
 
@@ -936,9 +940,11 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
           audioPlayer.playing &&
           !hasNext &&
           _getCurrentSongForRecommendations()?['ytid']?.toString() == baseYtid;
-      if (recommended == null || !isStillRelevant) return;
+      if (recommendedList.isEmpty || !isStillRelevant) return;
 
-      await _insertRecommendedSong(recommended);
+      for (final song in recommendedList) {
+        await _insertRecommendedSong(song);
+      }
     } catch (e, stackTrace) {
       logger.log(
         'Error in background song addition',
@@ -1838,7 +1844,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
   @override
   Future<void> fastForward() {
-    final target = audioPlayer.position + const Duration(seconds: 15);
+    final target = audioPlayer.position + const Duration(seconds: 45);
     final trackDuration = audioPlayer.duration;
     final clamped = (trackDuration != null && target > trackDuration)
         ? trackDuration
@@ -1848,7 +1854,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
   @override
   Future<void> rewind() {
-    final target = audioPlayer.position - const Duration(seconds: 15);
+    final target = audioPlayer.position - const Duration(seconds: 45);
     final clamped = target < Duration.zero ? Duration.zero : target;
     return seek(clamped);
   }
