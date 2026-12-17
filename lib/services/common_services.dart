@@ -699,22 +699,31 @@ String _normalizeSongTitle(String title) {
       .trim();
 }
 
-/// Up to [limit] songs related to [songYtId] with title deduplication
-/// and closer genre matching.
+/// Fetch up to [limit] related songs in progressive batches via [onBatch]
+/// so the queue fills smoothly (50 -> 100 -> 150) without long waits.
 Future<List<Map<String, dynamic>>> getSimilarSongs(
   String songYtId, {
   Set<String> excludedYtIds = const {},
   int limit = 150,
+  int batchSize = 50,
+  Future<void> Function(List<Map<String, dynamic>> batch)? onBatch,
 }) async {
   final results = <Map<String, dynamic>>[];
+  final pendingBatch = <Map<String, dynamic>>[];
   final seenIds = Set<String>.from(excludedYtIds)..add(songYtId);
   final seenTitles = <String>{};
   final toExplore = <String>[songYtId];
   var rounds = 0;
   const maxRounds = 25;
 
+  Future<void> flushBatch() async {
+    if (pendingBatch.isEmpty || onBatch == null) return;
+    final copy = List<Map<String, dynamic>>.from(pendingBatch);
+    pendingBatch.clear();
+    await onBatch(copy);
+  }
+
   try {
-    // Catat judul lagu awal supaya tidak ikut terduplikasi di queue
     final seedSong = await ytClient.videos.get(songYtId);
     seenTitles.add(_normalizeSongTitle(seedSong.title));
 
@@ -737,14 +746,22 @@ Future<List<Map<String, dynamic>>> getSimilarSongs(
         if (!seenTitles.add(normTitle)) continue;
 
         results.add(candidate);
-        // Hanya lanjut estafet dari 8 lagu pertama yang paling dekat genrenya
+        pendingBatch.add(candidate);
+
         if (toExplore.length < 8) {
           toExplore.add(id);
+        }
+
+        if (pendingBatch.length >= batchSize) {
+          await flushBatch();
         }
         if (results.length >= limit) break;
       }
     }
+
+    await flushBatch();
   } catch (e, stackTrace) {
+    await flushBatch();
     logger.log(
       'Error while fetching similar songs:',
       error: e,

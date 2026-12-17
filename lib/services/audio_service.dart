@@ -922,29 +922,27 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
         if (song['ytid'] != null) knownYtids.add(song['ytid'].toString());
       }
 
-      final recommendedList =
-          await getSimilarSongs(
-            baseYtid,
-            excludedYtIds: knownYtids,
-            limit: 150,
-          ).timeout(
-            const Duration(seconds: 90),
-            onTimeout: () {
-              logger.log('Background song fetch timed out');
-              return <Map<String, dynamic>>[];
-            },
-          );
-
-      // The user may have skipped, paused or extended the queue meanwhile.
-      final isStillRelevant =
-          audioPlayer.playing &&
-          !hasNext &&
-          _getCurrentSongForRecommendations()?['ytid']?.toString() == baseYtid;
-      if (recommendedList.isEmpty || !isStillRelevant) return;
-
-      for (final song in recommendedList) {
-        await _insertRecommendedSong(song);
-      }
+      await getSimilarSongs(
+        baseYtid,
+        excludedYtIds: knownYtids,
+        limit: 150,
+        batchSize: 50,
+        onBatch: (batch) async {
+          final isStillRelevant =
+              audioPlayer.playing &&
+              _getCurrentSongForRecommendations()?['ytid']?.toString() == baseYtid;
+          if (!isStillRelevant) return;
+          for (final song in batch) {
+            await _insertRecommendedSong(song);
+          }
+        },
+      ).timeout(
+        const Duration(seconds: 90),
+        onTimeout: () {
+          logger.log('Background song fetch timed out');
+          return <Map<String, dynamic>>[];
+        },
+      );
     } catch (e, stackTrace) {
       logger.log(
         'Error in background song addition',
