@@ -280,6 +280,7 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
             systemNavigationBarIconBrightness: iconBrightness,
           ),
           child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
             themeMode: themeMode,
             darkTheme: getAppTheme(colorScheme),
             theme: getAppTheme(colorScheme),
