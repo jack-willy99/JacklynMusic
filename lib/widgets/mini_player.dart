@@ -151,6 +151,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.zero,
+            border: Border.all(color: const Color(0xFF4A5560), width: 2),
             boxShadow: [
               BoxShadow(
                 color: colorScheme.shadow.withValues(alpha: 0.08),
@@ -208,6 +209,7 @@ class _Artwork extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.zero,
+            border: Border.all(color: const Color(0xFF4A5560), width: 2),
             boxShadow: [
               BoxShadow(
                 color: Theme.of(context).colorScheme.shadow

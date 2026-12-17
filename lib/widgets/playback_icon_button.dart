@@ -32,7 +32,7 @@ class PlaybackIconButton extends StatelessWidget {
     required this.iconColor,
     required this.backgroundColor,
     this.padding,
-    this.shape = const CircleBorder(),
+    this.shape = const RoundedRectangleBorder(side: BorderSide(color: Color(0xFF4A5560), width: 2)),
   });
 
   final double iconSize;
