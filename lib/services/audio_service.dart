@@ -54,7 +54,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
           : AudioPipeline(androidAudioEffects: [androidEqualizer]),
       audioLoadConfiguration: const AudioLoadConfiguration(
         androidLoadControl: AndroidLoadControl(
-          maxBufferDuration: Duration(seconds: 60),
+          maxBufferDuration: Duration(seconds: 90),
           bufferForPlaybackDuration: Duration(milliseconds: 500),
           bufferForPlaybackAfterRebufferDuration: Duration(seconds: 3),
         ),
@@ -928,7 +928,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
             excludedYtIds: knownYtids,
             limit: 150,
           ).timeout(
-            const Duration(seconds: 60),
+            const Duration(seconds: 90),
             onTimeout: () {
               logger.log('Background song fetch timed out');
               return <Map<String, dynamic>>[];
@@ -1844,7 +1844,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
   @override
   Future<void> fastForward() {
-    final target = audioPlayer.position + const Duration(seconds: 60);
+    final target = audioPlayer.position + const Duration(seconds: 90);
     final trackDuration = audioPlayer.duration;
     final clamped = (trackDuration != null && target > trackDuration)
         ? trackDuration
@@ -1854,7 +1854,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
   @override
   Future<void> rewind() {
-    final target = audioPlayer.position - const Duration(seconds: 60);
+    final target = audioPlayer.position - const Duration(seconds: 90);
     final clamped = target < Duration.zero ? Duration.zero : target;
     return seek(clamped);
   }

@@ -690,36 +690,58 @@ bool _looksLikeSingleSong(Video video) {
   return duration >= _autoPickMinDuration && duration <= _autoPickMaxDuration;
 }
 
-/// Up to [limit] songs related to [songYtId] using breadth-first chaining
-/// so the queue can be filled with 150 songs in one go.
+String _normalizeSongTitle(String title) {
+  return title
+      .toLowerCase()
+      .replaceAll(RegExp(r'\(.*?\)|\[.*?\]'), '')
+      .replaceAll(RegExp(r'official|video|lirik|lyric|audio|mv|remastered|feat\.?.*', caseSensitive: false), '')
+      .replaceAll(RegExp(r'[^a-z0-9]'), '')
+      .trim();
+}
+
+/// Up to [limit] songs related to [songYtId] with title deduplication
+/// and closer genre matching.
 Future<List<Map<String, dynamic>>> getSimilarSongs(
   String songYtId, {
   Set<String> excludedYtIds = const {},
   int limit = 150,
 }) async {
   final results = <Map<String, dynamic>>[];
-  final seen = Set<String>.from(excludedYtIds)..add(songYtId);
+  final seenIds = Set<String>.from(excludedYtIds)..add(songYtId);
+  final seenTitles = <String>{};
   final toExplore = <String>[songYtId];
   var rounds = 0;
-  const maxRounds = 12;
+  const maxRounds = 25;
 
   try {
+    // Catat judul lagu awal supaya tidak ikut terduplikasi di queue
+    final seedSong = await ytClient.videos.get(songYtId);
+    seenTitles.add(_normalizeSongTitle(seedSong.title));
+
     while (toExplore.isNotEmpty && results.length < limit && rounds < maxRounds) {
       final currentId = toExplore.removeAt(0);
       rounds++;
 
-      final song = await ytClient.videos.get(currentId);
+      final song = currentId == songYtId ? seedSong : await ytClient.videos.get(currentId);
       final relatedSongs = await ytClient.videos.getRelatedVideos(song) ?? [];
 
       for (final video in relatedSongs) {
         if (!_looksLikeSingleSong(video)) continue;
         final candidate = returnSongLayout(0, video);
         final id = candidate['ytid']?.toString();
-        if (id != null && id.isNotEmpty && seen.add(id)) {
-          results.add(candidate);
+        final rawTitle = candidate['title']?.toString() ?? '';
+        final normTitle = _normalizeSongTitle(rawTitle);
+
+        if (id == null || id.isEmpty || normTitle.isEmpty) continue;
+        if (!seenIds.add(id)) continue;
+        if (!seenTitles.add(normTitle)) continue;
+
+        results.add(candidate);
+        // Hanya lanjut estafet dari 8 lagu pertama yang paling dekat genrenya
+        if (toExplore.length < 8) {
           toExplore.add(id);
-          if (results.length >= limit) break;
         }
+        if (results.length >= limit) break;
       }
     }
   } catch (e, stackTrace) {
