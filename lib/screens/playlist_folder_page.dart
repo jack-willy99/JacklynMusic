@@ -97,7 +97,7 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
                 actions: [
                   PopupMenuButton<String>(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.zero,
                     ),
                     color: Theme.of(context).colorScheme.surface,
                     itemBuilder: (context) => [
@@ -209,7 +209,7 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
               color: colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.zero,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -376,7 +376,7 @@ class _PlaylistFolderPageState extends State<PlaylistFolderPage> {
               FluentIcons.text_field_20_regular,
               color: colorScheme.onSurfaceVariant,
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.zero),
             filled: true,
             fillColor: colorScheme.surfaceContainerLow,
           ),

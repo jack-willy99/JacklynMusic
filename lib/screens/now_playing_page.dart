@@ -103,7 +103,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             style: IconButton.styleFrom(
               backgroundColor: colorScheme.surfaceContainerHighest,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
               ),
             ),
             onPressed: () => Navigator.pop(context),

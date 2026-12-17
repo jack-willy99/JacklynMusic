@@ -553,7 +553,7 @@ class _SongBarState extends State<SongBar> {
           if (isDownloading)
             Positioned.fill(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
                 child: ColoredBox(
                   color: colorScheme.scrim.withValues(alpha: 0.42),
                   child: Center(
@@ -759,7 +759,7 @@ class _OfflineArtwork extends StatelessWidget {
       width: size,
       height: size,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         child: Stack(
           children: [
             Image.file(
@@ -831,7 +831,7 @@ class _OnlineArtwork extends StatelessWidget {
             memCacheWidth: 256,
             memCacheHeight: 256,
             imageBuilder: (context, imageProvider) => ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.zero,
               child: Stack(
                 children: [
                   Image(
@@ -895,7 +895,7 @@ class _OnlineArtwork extends StatelessWidget {
                   color: colorScheme.surfaceContainerHighest.withValues(
                     alpha: 0.85,
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   formatDuration(duration),

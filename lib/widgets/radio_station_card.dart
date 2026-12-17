@@ -92,7 +92,7 @@ class _RadioStationCardState extends State<RadioStationCard> {
       elevation: 0,
       color: colorScheme.surfaceContainer,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       margin: EdgeInsets.zero,
       child: GestureDetector(
         onTap: widget.onPressed,
@@ -101,7 +101,7 @@ class _RadioStationCardState extends State<RadioStationCard> {
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
                 child: Image(
                   image: ArtworkProvider.get(widget.station.image),
                   width: 56,

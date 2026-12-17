@@ -184,7 +184,7 @@ class _WrappedPageState extends State<WrappedPage> {
                           : i == _index
                           ? colorScheme.tertiary
                           : colorScheme.onSurface.withAlpha(64),
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                 ),
@@ -303,7 +303,7 @@ class _StoryCard extends StatelessWidget {
             Color.lerp(background, colors.last, 0.18)!,
           ],
         ),
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: colors.first.withAlpha(54)),
         boxShadow: [
           BoxShadow(
@@ -314,7 +314,7 @@ class _StoryCard extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: BorderRadius.zero,
         child: DefaultTextStyle.merge(
           style: const TextStyle(color: Colors.white),
           child: IconTheme.merge(
@@ -451,7 +451,7 @@ const _topSongArtworkShape = StarBorder(
   innerRadiusRatio: 0.6,
 );
 const _repeatArtworkShape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(28)),
+  borderRadius: BorderRadius.all(Radius.zero),
 );
 const _summaryArtworkShape = CircleBorder();
 const _storyAccentShapes = <ShapeBorder>[
@@ -462,8 +462,8 @@ const _storyAccentShapes = <ShapeBorder>[
     innerRadiusRatio: 0.66,
   ),
   CircleBorder(),
-  RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(56))),
-  BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(48))),
+  RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.zero)),
+  BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.zero)),
   StarBorder(
     points: 4,
     pointRounding: 0.55,
@@ -1264,7 +1264,7 @@ class _Artwork extends StatelessWidget {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(size / 5),
+      borderRadius: BorderRadius.zero,
       child: artwork,
     );
   }

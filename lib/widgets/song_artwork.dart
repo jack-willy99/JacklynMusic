@@ -52,7 +52,7 @@ class SongArtworkWidget extends StatelessWidget {
             width: size,
             height: size,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.zero,
               child: Image.file(
                 File(source),
                 cacheHeight: (size * MediaQuery.devicePixelRatioOf(context))
@@ -70,7 +70,7 @@ class SongArtworkWidget extends StatelessWidget {
             height: size,
             imageUrl: source,
             imageBuilder: (context, imageProvider) => ClipRRect(
-              borderRadius: BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.zero,
               child: Image(image: imageProvider, fit: BoxFit.cover),
             ),
             placeholder: (context, url) => const Spinner(),

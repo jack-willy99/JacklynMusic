@@ -59,7 +59,7 @@ class AboutPage extends StatelessWidget {
                     height: 3,
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.zero,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -70,7 +70,7 @@ class AboutPage extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       'v$appVersion',
@@ -90,7 +90,7 @@ class AboutPage extends StatelessWidget {
             const SizedBox(height: 32),
             Material(
               color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.zero,
               clipBehavior: Clip.antiAlias,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -100,7 +100,7 @@ class AboutPage extends StatelessWidget {
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.zero,
                       child: Image.network(
                         'https://avatars.githubusercontent.com/u/79704324?v=4',
                         width: 52,
@@ -184,10 +184,10 @@ class _SocialButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Material(
       color: colorScheme.primaryContainer,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
         child: Tooltip(
           message: tooltip,
           child: Container(

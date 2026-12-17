@@ -522,7 +522,7 @@ class SettingsPage extends StatelessWidget {
           elevation: 0,
           color: colorScheme.primaryContainer,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
           ),
           child: InkWell(
             onTap: () => launchURL(Uri.parse('https://ko-fi.com/gokadzev')),

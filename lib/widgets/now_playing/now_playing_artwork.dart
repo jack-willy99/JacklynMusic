@@ -73,7 +73,7 @@ class NowPlayingArtwork extends StatelessWidget {
       controller: lyricsController,
       frontWidget: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: BorderRadius.zero,
           boxShadow: [
             BoxShadow(
               color: colorScheme.shadow.withValues(alpha: 0.15),
@@ -86,7 +86,7 @@ class NowPlayingArtwork extends StatelessWidget {
         child: Stack(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(borderRadius),
+              borderRadius: BorderRadius.zero,
               child: SongArtworkWidget(
                 metadata: metadata,
                 size: imageSize,
@@ -107,7 +107,7 @@ class NowPlayingArtwork extends StatelessWidget {
         height: imageSize,
         decoration: BoxDecoration(
           color: colorScheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: BorderRadius.zero,
           boxShadow: [
             BoxShadow(
               color: colorScheme.shadow.withValues(alpha: 0.15),
@@ -309,7 +309,7 @@ class _AudioQualityBadgeState extends State<_AudioQualityBadge> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.zero,
           ),
           child: Text(
             '${info.bitrateKbps} kbps • ${info.codec}',

@@ -248,7 +248,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.zero,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -288,7 +288,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                 : Colors.transparent,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           onPressed: onPressed,
@@ -311,7 +311,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
       tooltip: tooltip,
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       onPressed: onPressed,
     );
@@ -343,7 +343,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                 : Colors.transparent,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           onPressed: () {
@@ -469,7 +469,7 @@ void _showSleepTimerDialog(BuildContext context) {
                           fontSize: 12,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.zero,
                         ),
                         onPressed: () {
                           setState(() {
@@ -487,7 +487,7 @@ void _showSleepTimerDialog(BuildContext context) {
                         fontSize: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                       ),
                       onPressed: () {
                         audioHandler.setSleepTimerEndOfSong();
@@ -512,7 +512,7 @@ void _showSleepTimerDialog(BuildContext context) {
                 style: TextButton.styleFrom(
                   foregroundColor: colorScheme.onSurfaceVariant,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 child: Text(context.l10n!.cancel),
@@ -534,7 +534,7 @@ void _showSleepTimerDialog(BuildContext context) {
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                 ),
                 child: Text(context.l10n!.setTimer),
@@ -559,7 +559,7 @@ Widget _buildTimeSelector({
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     decoration: BoxDecoration(
       color: colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -582,7 +582,7 @@ Widget _buildTimeSelector({
               style: IconButton.styleFrom(
                 backgroundColor: colorScheme.surface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: onDecrement,
@@ -607,7 +607,7 @@ Widget _buildTimeSelector({
               style: IconButton.styleFrom(
                 backgroundColor: colorScheme.surface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: onIncrement,

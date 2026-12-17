@@ -179,7 +179,7 @@ class _QueueWidgetState extends State<QueueWidget> {
             padding: EdgeInsets.all(compact ? 8 : 10),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
             child: Icon(
               FluentIcons.apps_list_24_regular,
@@ -341,7 +341,7 @@ class _QueueWidgetState extends State<QueueWidget> {
       proxyDecorator: (child, index, animation) => Material(
         elevation: 8,
         color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         shadowColor: colorScheme.shadow.withValues(alpha: 0.35),
         child: child,
       ),
@@ -425,10 +425,10 @@ class QueueTile extends StatelessWidget {
         color: isCurrentSong
             ? colorScheme.primaryContainer.withValues(alpha: 0.45)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           splashColor: Colors.transparent,
           highlightColor: colorScheme.onSurface.withValues(alpha: 0.06),
           child: Padding(
@@ -523,7 +523,7 @@ class _ArtworkThumbnail extends StatelessWidget {
     final artworkPath = song['artworkPath'] as String?;
     if (artworkPath != null && artworkPath.isNotEmpty) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.zero,
         child: Image.file(
           File(artworkPath),
           width: size,
@@ -545,7 +545,7 @@ class _ArtworkThumbnail extends StatelessWidget {
       height: size,
       imageUrl: imageUrl,
       imageBuilder: (_, imageProvider) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.zero,
         child: Image(
           image: imageProvider,
           width: size,
@@ -570,7 +570,7 @@ class _ArtworkThumbnail extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       color: colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.zero,
     ),
   );
 }
@@ -591,7 +591,7 @@ class _DismissBackground extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
         color: colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
       ),
       child: Icon(
         FluentIcons.delete_24_regular,

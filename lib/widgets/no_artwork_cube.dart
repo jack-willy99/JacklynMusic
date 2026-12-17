@@ -51,7 +51,7 @@ class NullArtworkWidget extends StatelessWidget {
       height: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: BorderRadius.zero,
           color: colorScheme.surfaceContainerHighest,
         ),
         child: Center(

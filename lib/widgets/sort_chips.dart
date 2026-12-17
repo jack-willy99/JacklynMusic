@@ -67,7 +67,7 @@ class SortChips<T extends Enum> extends StatelessWidget {
               selectedColor: colorScheme.secondaryContainer,
               side: BorderSide.none,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.zero,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               onSelected: (_) {

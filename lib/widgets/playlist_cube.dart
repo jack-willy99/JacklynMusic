@@ -47,7 +47,7 @@ class PlaylistCube extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      borderRadius: BorderRadius.circular(borderRadius),
+      borderRadius: BorderRadius.zero,
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
@@ -73,7 +73,7 @@ class PlaylistCube extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.primaryContainer.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: Text(

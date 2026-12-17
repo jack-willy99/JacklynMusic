@@ -342,7 +342,7 @@ class PlayerControlButtons extends StatelessWidget {
                 ? colorScheme.primary
                 : colorScheme.surfaceContainerHighest,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           onPressed: () {
@@ -393,7 +393,7 @@ class PlayerControlButtons extends StatelessWidget {
                     ? colorScheme.primary
                     : colorScheme.surfaceContainerHighest,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               onPressed: () {
@@ -541,7 +541,7 @@ class _PlaybackControlButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: colorScheme.surfaceContainerHighest,
         disabledBackgroundColor: colorScheme.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         padding: buttonPadding,
         minimumSize: Size(minButtonSize, minButtonSize),
       ),

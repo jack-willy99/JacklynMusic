@@ -150,7 +150,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
+            borderRadius: BorderRadius.zero,
             boxShadow: [
               BoxShadow(
                 color: colorScheme.shadow.withValues(alpha: 0.08),
@@ -207,7 +207,7 @@ class _Artwork extends StatelessWidget {
         tag: 'now_playing_artwork',
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(MiniPlayer._artworkRadius),
+            borderRadius: BorderRadius.zero,
             boxShadow: [
               BoxShadow(
                 color: Theme.of(context).colorScheme.shadow

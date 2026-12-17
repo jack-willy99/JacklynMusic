@@ -314,7 +314,7 @@ class _EqualizerPageState extends State<EqualizerPage> {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Column(
                     children: [
@@ -379,7 +379,7 @@ class _EqualizerPageState extends State<EqualizerPage> {
                                               color:
                                                   colorScheme.primaryContainer,
                                               borderRadius:
-                                                  BorderRadius.circular(6),
+                                                  BorderRadius.zero,
                                             ),
                                             child: Text(
                                               '${gain.toStringAsFixed(1)} dB',

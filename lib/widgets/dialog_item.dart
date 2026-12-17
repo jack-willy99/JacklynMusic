@@ -77,7 +77,7 @@ class DialogItem extends StatelessWidget {
                       height: iconContainerSize,
                       decoration: BoxDecoration(
                         color: iconBgColor,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Icon(icon, color: iconColor, size: iconSize),
                     ),

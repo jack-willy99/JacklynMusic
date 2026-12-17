@@ -609,7 +609,7 @@ class _LibraryPageState extends State<LibraryPage> {
               FluentIcons.folder_20_regular,
               color: colorScheme.onSurfaceVariant,
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.zero),
             filled: true,
             fillColor: colorScheme.surfaceContainerLow,
           ),
@@ -624,7 +624,7 @@ class _LibraryPageState extends State<LibraryPage> {
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: colorScheme.outline),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.zero,
               ),
             ),
             child: Text(context.l10n!.cancel),

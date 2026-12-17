@@ -222,7 +222,7 @@ class _PinDigits extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Text(
                   pin[i],
@@ -599,7 +599,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
             const SizedBox(height: 16),
             LinearProgressIndicator(
               value: progress,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.zero,
             ),
             const SizedBox(height: 12),
             Text(label, textAlign: TextAlign.center),
@@ -649,7 +649,7 @@ class _LocalSyncPageState extends State<LocalSyncPage> {
                   filled: true,
                   fillColor: theme.colorScheme.surfaceContainerHighest,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -837,7 +837,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

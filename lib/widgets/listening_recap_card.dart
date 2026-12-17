@@ -143,7 +143,7 @@ class _RecapBrandHeader extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: colorScheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.zero,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(

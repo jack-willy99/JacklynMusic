@@ -49,7 +49,7 @@ class BottomSheetBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Material(
         color: bgColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -69,7 +69,7 @@ class BottomSheetBar extends StatelessWidget {
                           : colorScheme.onSurfaceVariant.withValues(
                               alpha: 0.08,
                             ),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Icon(icon, size: 20, color: fgColor),
                   ),

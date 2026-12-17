@@ -104,11 +104,11 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
                 labelText: context.l10n!.name,
                 labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                   borderSide: BorderSide(color: colorScheme.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                   borderSide: BorderSide(color: colorScheme.primary),
                 ),
               ),
@@ -121,11 +121,11 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
                 labelText: context.l10n!.artist,
                 labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                   borderSide: BorderSide(color: colorScheme.outline),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                   borderSide: BorderSide(color: colorScheme.primary),
                 ),
               ),
@@ -141,7 +141,7 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
           style: OutlinedButton.styleFrom(
             side: BorderSide(color: colorScheme.outline),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           child: Text(context.l10n!.cancel),
@@ -151,7 +151,7 @@ class _RenameSongDialogState extends State<RenameSongDialog> {
           style: FilledButton.styleFrom(
             backgroundColor: colorScheme.primary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           child: Text(context.l10n!.confirm),

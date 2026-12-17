@@ -71,7 +71,7 @@ class ConfirmationDialog extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             side: BorderSide(color: colorScheme.outline),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           child: Text(context.l10n!.cancel),
@@ -83,7 +83,7 @@ class ConfirmationDialog extends StatelessWidget {
                 ? colorScheme.error
                 : colorScheme.primary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
             ),
           ),
           child: Text(submitMessage),

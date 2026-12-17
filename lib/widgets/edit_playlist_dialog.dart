@@ -84,7 +84,7 @@ class _EditPlaylistDialogState extends State<EditPlaylistDialog> {
                   color: colorScheme.onSurfaceVariant,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                 ),
                 filled: true,
                 fillColor: colorScheme.surfaceContainerLow,
@@ -101,7 +101,7 @@ class _EditPlaylistDialogState extends State<EditPlaylistDialog> {
                     color: colorScheme.onSurfaceVariant,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.zero,
                   ),
                   filled: true,
                   fillColor: colorScheme.surfaceContainerLow,

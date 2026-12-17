@@ -326,7 +326,7 @@ class PlaylistBar extends StatelessWidget {
         : playlistArtwork;
     if (artwork != null && artwork.isNotEmpty) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(isArtist ? 26 : 12),
+        borderRadius: BorderRadius.zero,
         child: Image(
           image: ArtworkProvider.get(artwork),
           width: 52,
@@ -478,7 +478,7 @@ class PlaylistBar extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.zero,
                   ),
                   side: BorderSide(color: colorScheme.outline),
                 ),
@@ -504,7 +504,7 @@ class PlaylistBar extends StatelessWidget {
       height: 52,
       decoration: BoxDecoration(
         color: colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.zero,
       ),
       child: Icon(
         FluentIcons.folder_24_regular,
@@ -673,7 +673,7 @@ class PlaylistBar extends StatelessWidget {
               FluentIcons.text_field_20_regular,
               color: colorScheme.onSurfaceVariant,
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.zero),
             filled: true,
             fillColor: colorScheme.surfaceContainerLow,
           ),
