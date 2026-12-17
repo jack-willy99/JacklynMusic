@@ -931,7 +931,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
             const Duration(seconds: 60),
             onTimeout: () {
               logger.log('Background song fetch timed out');
-              return >[];
+              return <Map<String, dynamic>>[];
             },
           );
 
