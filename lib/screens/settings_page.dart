@@ -515,7 +515,24 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildOthersSection(BuildContext context) {
-    return const SizedBox.shrink();
+    return const Padding(
+      padding: EdgeInsets.only(top: 16, bottom: 24),
+      child: Column(
+        children: [
+          Text(
+            'Dev : Dzake Takanashi',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15),
+          ),
+          SizedBox(height: 4),
+          Text(
+            'Source code : github.com/gokadzev/Musify',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14),
+          ),
+        ],
+      ),
+    );
   }
 
   // Persistent bottom sheets are not routes, so close them by controller.
