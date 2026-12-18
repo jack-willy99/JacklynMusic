@@ -1715,10 +1715,9 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
   @override
   Future<void> onTaskRemoved() async {
     try {
-      await stop();
-      if (isMobilePlatform) {
-        final session = await AudioSession.instance;
-        await session.setActive(false);
+      // Tetap simpan state lagu & mini player saat app di-swipe dari recent apps
+      if (!audioPlayer.playing) {
+        await pause();
       }
     } catch (e, stackTrace) {
       logger.log('Error in onTaskRemoved', error: e, stackTrace: stackTrace);

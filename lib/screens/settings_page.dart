@@ -289,15 +289,7 @@ class SettingsPage extends StatelessWidget {
         ValueListenableBuilder<bool>(
           valueListenable: sponsorBlockSupport,
           builder: (_, value, __) {
-            return CustomBar(
-              'SponsorBlock',
-              FluentIcons.cut_24_regular,
-              description: context.l10n!.sponsorBlockDescription,
-              trailing: Switch(
-                value: value,
-                onChanged: (value) => _toggleSponsorBlock(context, value),
-              ),
-            );
+            return const SizedBox.shrink(),;
           },
         ),
         ValueListenableBuilder<bool>(
@@ -527,6 +519,12 @@ class SettingsPage extends StatelessWidget {
           SizedBox(height: 4),
           Text(
             'Source code : github.com/gokadzev/Musify',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14),
+          ),
+          SizedBox(height: 4),
+          Text(
+            'Version : 2.0',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14),
           ),
