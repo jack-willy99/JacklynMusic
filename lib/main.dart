@@ -55,6 +55,7 @@ import 'package:musify/utilities/language_utils.dart';
 import 'package:musify/utilities/platform_utils.dart';
 import 'package:musify/utilities/playlist_utils.dart';
 import 'package:musify/utilities/sharing_intent.dart';
+import 'package:musify/widgets/theme_background.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
@@ -217,9 +218,6 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
       unawaited(LocalSyncService.instance.syncOnResume());
     }
     super.didChangeAppLifecycleState(state);
-    // Persist listening stats when the app leaves the foreground. This is the
-    // reliable moment to snapshot and flush: unlike widget dispose, these
-    // callbacks are delivered before the OS suspends or terminates the process.
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
@@ -250,7 +248,6 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
   }
 
   void _onOfflineModeChanged() {
-    // Force rebuild when offline mode changes
     setState(() {});
   }
 
@@ -282,8 +279,14 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
             themeMode: themeMode,
-            darkTheme: getAppTheme(colorScheme),
-            theme: getAppTheme(colorScheme),
+            darkTheme: getAppTheme(
+              colorScheme,
+              useSystemColor: useSystemColor.value,
+            ),
+            theme: getAppTheme(
+              colorScheme,
+              useSystemColor: useSystemColor.value,
+            ),
             localizationsDelegates: [
               AppLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
@@ -291,6 +294,11 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
             supportedLocales: appSupportedLocales,
             locale: languageSetting,
             routerConfig: NavigationManager.router,
+            builder: (context, child) {
+              return ThemeBackground(
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           ),
         );
       },
@@ -356,9 +364,6 @@ Future<void> initialisation() async {
           androidStopForegroundOnPause: false,
           artDownscaleWidth: 512,
           artDownscaleHeight: 512,
-          // Handed to Android Auto on the browsable root. Without the search
-          // flag the car never offers a search box, and without the content
-          // style keys it falls back to an undifferentiated list of everything.
           androidBrowsableRootExtras: {
             AndroidContentStyle.supportedKey: true,
             AndroidContentStyle.browsableHintKey:
@@ -370,7 +375,6 @@ Future<void> initialisation() async {
         ),
       );
     } else {
-      // Use the desktop audio backend without mobile service plugins.
       JustAudioMediaKit.title = 'Musify';
       JustAudioMediaKit.ensureInitialized();
       audioHandler = MusifyAudioHandler();
@@ -386,11 +390,9 @@ Future<void> initialisation() async {
     unawaited(initializeWindowsMediaControls());
     unawaited(initializeLinuxMediaControls());
 
-    // Init router
     NavigationManager.instance;
 
     try {
-      // Listen to incoming links while app is running
       appLinksSubscription = appLinks.uriLinkStream.listen(
         handleIncomingLink,
         onError: (err) {
@@ -499,12 +501,10 @@ void handleIncomingLink(Uri? uri) async {
       return;
     }
 
-    // Ensure the incoming playlist has a unique id so it can be removed later
     if (playlist['ytid'] == null || playlist['ytid'].toString().isEmpty) {
       playlist['ytid'] = PlaylistUtils.generateCustomPlaylistId();
     }
 
-    // Check for duplicate by title and song ytids
     final incomingYtids = (playlist['list'] as List<dynamic>)
         .map((s) => s['ytid'].toString())
         .toList();
