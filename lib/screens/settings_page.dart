@@ -289,7 +289,7 @@ class SettingsPage extends StatelessWidget {
         ValueListenableBuilder<bool>(
           valueListenable: sponsorBlockSupport,
           builder: (_, value, __) {
-            return const SizedBox.shrink(),;
+            return const SizedBox.shrink();
           },
         ),
         ValueListenableBuilder<bool>(
