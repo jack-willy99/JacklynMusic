@@ -107,7 +107,7 @@ class SettingsPage extends StatelessWidget {
           icon: FluentIcons.options_24_filled,
         ),
         CustomBar(
-          context.l10n!.accentColor,
+          'Theme UI',
           FluentIcons.color_24_regular,
           borderRadius: commonCustomBarRadiusFirst,
           trailing: isDesktopPlatform
@@ -543,96 +543,33 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _showAccentColorPicker(BuildContext context) {
-    if (isDesktopPlatform) {
-      _showPickerDialog(
-        context,
-        title: context.l10n!.accentColor,
-        content: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 10,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-          ),
-          itemCount: availableColors.length,
-          itemBuilder: (context, index) {
-            final color = availableColors[index];
-            final isSelected = color == primaryColorSetting;
-
-            return InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => _selectAccentColor(context, color),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: isSelected
-                      ? Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 3,
-                        )
-                      : null,
-                ),
-                child: isSelected
-                    ? Icon(
-                        FluentIcons.checkmark_20_filled,
-                        color: color.computeLuminance() > 0.5
-                            ? Colors.black
-                            : Colors.white,
-                        size: 20,
-                      )
-                    : null,
-              ),
-            );
-          },
-        ),
-      );
-      return;
-    }
-
-    final colorScheme = Theme.of(context).colorScheme;
+    final themes = >[
+      {'name': 'Neo Brutalism (Default)', 'color': const Color(0xFF00E676)},
+      {'name': 'Glassmorphism Style', 'color': const Color(0xFF38BDF8)},
+      {'name': 'Bento Grid', 'color': const Color(0xFFFBBF24)},
+      {'name': 'Neumorphism', 'color': const Color(0xFF94A3B8)},
+      {'name': 'Dark Mode Neon', 'color': const Color(0xFFD946EF)},
+    ];
 
     showCustomBottomSheet(
       context,
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 5,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-          ),
-          shrinkWrap: true,
-          physics: const BouncingScrollPhysics(),
-          itemCount: availableColors.length,
-          itemBuilder: (context, index) {
-            final color = availableColors[index];
-            final isSelected = color == primaryColorSetting;
-
-            return GestureDetector(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: themes.map((item) {
+            final name = item['name'] as String;
+            final color = item['color'] as Color;
+            final isSelected = color.toARGB32() == primaryColorSetting.toARGB32();
+            return ListTile(
+              leading: CircleAvatar(backgroundColor: color, radius: 14),
+              title: Text(name),
+              trailing: isSelected
+                  ? Icon(FluentIcons.checkmark_20_filled, color: color)
+                  : null,
               onTap: () => _selectAccentColor(context, color),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: isSelected
-                      ? Border.all(color: colorScheme.onSurface, width: 3)
-                      : null,
-                ),
-                child: isSelected
-                    ? Icon(
-                        FluentIcons.checkmark_20_filled,
-                        color: color.computeLuminance() > 0.5
-                            ? Colors.black
-                            : Colors.white,
-                        size: 24,
-                      )
-                    : null,
-              ),
             );
-          },
+          }).toList(),
         ),
       ),
     );

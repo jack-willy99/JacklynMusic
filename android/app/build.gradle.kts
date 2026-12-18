@@ -102,7 +102,7 @@ android {
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
-            versionNameSuffix = " DEBUG"
+            
         }
     }
 }
