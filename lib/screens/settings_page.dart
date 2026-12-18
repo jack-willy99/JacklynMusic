@@ -543,7 +543,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _showAccentColorPicker(BuildContext context) {
-    final themes = >[
+    final themes = <Map<String, dynamic>>[
       {'name': 'Neo Brutalism (Default)', 'color': const Color(0xFF00E676)},
       {'name': 'Glassmorphism Style', 'color': const Color(0xFF38BDF8)},
       {'name': 'Bento Grid', 'color': const Color(0xFFFBBF24)},
