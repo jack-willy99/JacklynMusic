@@ -74,12 +74,12 @@ class _DotGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF111111).withValues(alpha: 0.08)
+      ..color = const Color(0xFF111111).withValues(alpha: 0.07)
       ..style = PaintingStyle.fill;
-    const spacing = 24.0;
+    const spacing = 26.0;
     for (double x = 10; x < size.width; x += spacing) {
       for (double y = 10; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), 1.1, paint);
+        canvas.drawCircle(Offset(x, y), 1.0, paint);
       }
     }
   }
