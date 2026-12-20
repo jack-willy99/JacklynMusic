@@ -49,6 +49,7 @@ import 'package:musify/services/settings_manager.dart';
 import 'package:musify/services/storage_migration_service.dart';
 import 'package:musify/services/update_manager.dart';
 import 'package:musify/services/windows_media_controls.dart';
+import 'package:musify/theme/app_theme_extensions.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/language_utils.dart';
@@ -135,7 +136,6 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
 
     final platformDispatcher = PlatformDispatcher.instance;
 
-    // This callback is called every time the brightness changes.
     platformDispatcher.onPlatformBrightnessChanged = () {
       if (themeMode == ThemeMode.system) {
         setState(() {
@@ -197,7 +197,6 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
         }
       } else {
         if (shouldWeCheckUpdates.value == null) {
-          // show dialog that asks user if they want to enable update checks
           SchedulerBinding.instance.addPostFrameCallback((_) {
             showUpdateCheckDialog(NavigationManager().context);
           });
@@ -251,6 +250,18 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
     setState(() {});
   }
 
+  ThemeData _attachEffects(ThemeData base) {
+    final style = getStyleFromTheme(base);
+    final effects = switch (style) {
+      AppThemeStyle.neumorphism => AppThemeEffects.neu,
+      AppThemeStyle.neoBrutalism => AppThemeEffects.brutal,
+      AppThemeStyle.neonDark => AppThemeEffects.neon,
+      AppThemeStyle.bentoGrid => AppThemeEffects.bento,
+      AppThemeStyle.glassmorphism => AppThemeEffects.glass,
+    };
+    return base.copyWith(extensions: [effects]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = brightness == Brightness.dark;
@@ -260,33 +271,43 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
       builder: (lightColorScheme, darkColorScheme) {
         final selectedScheme = isDark ? darkColorScheme : lightColorScheme;
 
+        final seed = primaryColorSetting;
         final colorScheme = ColorScheme.fromSeed(
           seedColor: useSystemColor.value && selectedScheme != null
               ? selectedScheme.primary
-              : primaryColorSetting,
+              : seed,
           brightness: brightness,
         );
+
+        final baseTheme = _attachEffects(
+          getAppTheme(
+            colorScheme,
+            useSystemColor: useSystemColor.value,
+          ),
+        );
+
+        final style = getStyleFromTheme(baseTheme);
+        final isGlass = style == AppThemeStyle.glassmorphism;
+        final isNeon = style == AppThemeStyle.neonDark;
+
+        final statusIconBrightness = isNeon
+            ? Brightness.light
+            : (isGlass ? Brightness.dark : iconBrightness);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarContrastEnforced: true,
-            statusBarBrightness: iconBrightness,
-            statusBarIconBrightness: iconBrightness,
-            systemNavigationBarIconBrightness: iconBrightness,
+            systemNavigationBarContrastEnforced: false,
+            statusBarBrightness: statusIconBrightness,
+            statusBarIconBrightness: statusIconBrightness,
+            systemNavigationBarIconBrightness: statusIconBrightness,
           ),
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
             themeMode: themeMode,
-            darkTheme: getAppTheme(
-              colorScheme,
-              useSystemColor: useSystemColor.value,
-            ),
-            theme: getAppTheme(
-              colorScheme,
-              useSystemColor: useSystemColor.value,
-            ),
+            theme: baseTheme,
+            darkTheme: baseTheme,
             localizationsDelegates: [
               AppLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
@@ -338,7 +359,6 @@ Future<void> initialisation() async {
       await markStorageMigrated(applicationDirPath);
     }
 
-    // Nothing else removes cache entries nobody asks for again.
     unawaited(cleanupOldCacheEntries());
 
     unawaited(() async {

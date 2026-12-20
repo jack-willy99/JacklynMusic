@@ -122,6 +122,31 @@ ThemeData _buildTheme({
       ),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius == 0 ? 0 : 14),
+          side: borderWidth > 0
+              ? BorderSide(color: border, width: borderWidth)
+              : BorderSide.none,
+        ),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius == 0 ? 0 : 14),
+          side: borderWidth > 0
+              ? BorderSide(color: border, width: borderWidth)
+              : BorderSide.none,
+        ),
+      ),
+    ),
   );
 }
 
@@ -131,10 +156,7 @@ ThemeData getAppTheme(
   AppThemeStyle? style,
   bool useSystemColor = false,
 }) {
-  final resolvedStyle = style ??
-      (useSystemColor
-          ? AppThemeStyle.neoBrutalism
-          : getThemeStyleFromColor(primaryColorSetting));
+  final resolvedStyle = style ?? getThemeStyleFromColor(primaryColorSetting);
 
   switch (resolvedStyle) {
     case AppThemeStyle.neonDark:
@@ -281,7 +303,7 @@ ThemeData _neoBrutalismTheme() {
     card: card,
     border: ink,
     radius: 0,
-    borderWidth: 2.5,
+    borderWidth: 3.0,
     appBarBg: secondary,
     appBarFg: ink,
     elevation: 0,

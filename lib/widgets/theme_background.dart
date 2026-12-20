@@ -19,10 +19,10 @@ class ThemeBackground extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFFFF8DC7),
-              Color(0xFFFFE29F),
-              Color(0xFF9BE7FF),
-              Color(0xFFB39DDB),
+              Color(0xFFFF80AB),
+              Color(0xFFFFE082),
+              Color(0xFF80DEEA),
+              Color(0xFFB388FF),
             ],
           ),
         ),
@@ -34,10 +34,10 @@ class ThemeBackground extends StatelessWidget {
       return Container(
         decoration: const BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment.topLeft,
-            radius: 1.4,
+            center: Alignment(-0.8, -0.8),
+            radius: 1.8,
             colors: [
-              Color(0xFF2A0A4A),
+              Color(0xFF3A1066),
               Color(0xFF0B0614),
             ],
           ),
@@ -46,9 +46,37 @@ class ThemeBackground extends StatelessWidget {
       );
     }
 
+    if (style == AppThemeStyle.neoBrutalism) {
+      return Container(
+        color: const Color(0xFFF4F1EA),
+        child: CustomPaint(
+          painter: _DotGridPainter(),
+          child: child,
+        ),
+      );
+    }
+
     return ColoredBox(
       color: theme.scaffoldBackgroundColor,
       child: child,
     );
   }
+}
+
+class _DotGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF111111).withValues(alpha: 0.12)
+      ..style = PaintingStyle.fill;
+    const spacing = 18.0;
+    for (double x = 6; x < size.width; x += spacing) {
+      for (double y = 6; y < size.height; y += spacing) {
+        canvas.drawCircle(Offset(x, y), 1.2, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

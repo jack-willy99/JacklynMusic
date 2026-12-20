@@ -7,15 +7,13 @@ class AppThemeEffects extends ThemeExtension<AppThemeEffects> {
   final double glassOpacity;
   final double glassBorderOpacity;
   final bool useGlassBackdrop;
-  final bool useGlassGradientBg;
 
   const AppThemeEffects({
     required this.cardShadows,
-    this.glassBlurSigma = 12,
-    this.glassOpacity = 0.12,
-    this.glassBorderOpacity = 0.2,
+    this.glassBlurSigma = 16,
+    this.glassOpacity = 0.16,
+    this.glassBorderOpacity = 0.35,
     this.useGlassBackdrop = false,
-    this.useGlassGradientBg = false,
   });
 
   @override
@@ -25,7 +23,6 @@ class AppThemeEffects extends ThemeExtension<AppThemeEffects> {
     double? glassOpacity,
     double? glassBorderOpacity,
     bool? useGlassBackdrop,
-    bool? useGlassGradientBg,
   }) {
     return AppThemeEffects(
       cardShadows: cardShadows ?? this.cardShadows,
@@ -33,7 +30,6 @@ class AppThemeEffects extends ThemeExtension<AppThemeEffects> {
       glassOpacity: glassOpacity ?? this.glassOpacity,
       glassBorderOpacity: glassBorderOpacity ?? this.glassBorderOpacity,
       useGlassBackdrop: useGlassBackdrop ?? this.useGlassBackdrop,
-      useGlassGradientBg: useGlassGradientBg ?? this.useGlassGradientBg,
     );
   }
 
@@ -45,12 +41,11 @@ class AppThemeEffects extends ThemeExtension<AppThemeEffects> {
 
   static List<BoxShadow> _noShadow({required bool pressed}) => const [];
 
-  /// Neumorphism: double shadow terang/gelap.
   static AppThemeEffects get neu => AppThemeEffects(
     cardShadows: ({required bool pressed}) => pressed
         ? [
             BoxShadow(
-              color: const Color(0xFFB8C4D4).withValues(alpha: 0.7),
+              color: const Color(0xFFB8C4D4).withValues(alpha: 0.85),
               offset: const Offset(3, 3),
               blurRadius: 8,
             ),
@@ -62,19 +57,18 @@ class AppThemeEffects extends ThemeExtension<AppThemeEffects> {
           ]
         : [
             BoxShadow(
-              color: const Color(0xFFB8C4D4).withValues(alpha: 0.7),
-              offset: const Offset(10, 10),
-              blurRadius: 20,
+              color: const Color(0xFFB8C4D4).withValues(alpha: 0.85),
+              offset: const Offset(9, 9),
+              blurRadius: 18,
             ),
             BoxShadow(
               color: Colors.white.withValues(alpha: 0.95),
-              offset: const Offset(-10, -10),
-              blurRadius: 20,
+              offset: const Offset(-9, -9),
+              blurRadius: 18,
             ),
           ],
   );
 
-  /// Neo-Brutalism: hard shadow tanpa blur.
   static AppThemeEffects get brutal => AppThemeEffects(
     cardShadows: ({required bool pressed}) => [
       BoxShadow(
@@ -85,54 +79,36 @@ class AppThemeEffects extends ThemeExtension<AppThemeEffects> {
     ],
   );
 
-  /// Neon: glow magenta.
   static AppThemeEffects get neon => AppThemeEffects(
     cardShadows: ({required bool pressed}) => [
       BoxShadow(
-        color: const Color(0xFFE040FB).withValues(alpha: pressed ? 0.25 : 0.55),
+        color: const Color(0xFFE040FB).withValues(alpha: pressed ? 0.3 : 0.65),
         offset: Offset.zero,
-        blurRadius: pressed ? 8 : 20,
+        blurRadius: pressed ? 10 : 22,
         spreadRadius: pressed ? 0 : 2,
       ),
     ],
   );
 
-  /// Glass: blur kuat + latar gradasi.
   static AppThemeEffects get glass => const AppThemeEffects(
     cardShadows: _noShadow,
-    glassBlurSigma: 16,
-    glassOpacity: 0.14,
-    glassBorderOpacity: 0.28,
+    glassBlurSigma: 18,
+    glassOpacity: 0.16,
+    glassBorderOpacity: 0.35,
     useGlassBackdrop: true,
-    useGlassGradientBg: true,
   );
 
-  /// Bento: shadow tipis.
   static AppThemeEffects get bento => AppThemeEffects(
     cardShadows: ({required bool pressed}) => [
       BoxShadow(
-        color: Colors.black.withValues(alpha: 0.25),
-        offset: const Offset(0, 4),
-        blurRadius: 12,
+        color: Colors.black.withValues(alpha: 0.3),
+        offset: const Offset(0, 5),
+        blurRadius: 14,
       ),
     ],
   );
 }
 
-extension AppThemeEffectsX on BuildContext {
-  AppThemeEffects get themeEffects {
-    final style = getStyleFromTheme(Theme.of(this));
-    return switch (style) {
-      AppThemeStyle.neumorphism => AppThemeEffects.neu,
-      AppThemeStyle.neoBrutalism => AppThemeEffects.brutal,
-      AppThemeStyle.neonDark => AppThemeEffects.neon,
-      AppThemeStyle.bentoGrid => AppThemeEffects.bento,
-      AppThemeStyle.glassmorphism => AppThemeEffects.glass,
-    };
-  }
-}
-
-// Helper agar tidak circular import di file ini.
 AppThemeStyle getStyleFromTheme(ThemeData theme) {
   return switch (theme.colorScheme.primary.toARGB32()) {
     0xFFE040FB => AppThemeStyle.neonDark,
