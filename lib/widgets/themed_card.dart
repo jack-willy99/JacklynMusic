@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_theme_extensions.dart';
+import 'package:musify/theme/app_themes.dart';
 
 class ThemedCard extends StatelessWidget {
   final Widget child;

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_theme_extensions.dart';
+import 'package:musify/theme/app_themes.dart';
 
 class ThemeBackground extends StatelessWidget {
   final Widget child;
