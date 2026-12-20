@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -14,7 +13,6 @@ import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/playlists_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
-import 'package:musify/theme/app_theme_extensions.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/formatter.dart';
@@ -401,135 +399,80 @@ class _SongBarState extends State<SongBar> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final style = getStyleFromTheme(theme);
-    final effects = switch (style) {
-      AppThemeStyle.neumorphism => AppThemeEffects.neu,
-      AppThemeStyle.neoBrutalism => AppThemeEffects.brutal,
-      AppThemeStyle.neonDark => AppThemeEffects.neon,
-      AppThemeStyle.bentoGrid => AppThemeEffects.bento,
-      AppThemeStyle.glassmorphism => AppThemeEffects.glass,
-    };
-
     final plays = widget.showPlayTime ? _listeningCountLabel() : widget.playCount;
+
     final radius = style == AppThemeStyle.neoBrutalism
         ? BorderRadius.zero
         : (style == AppThemeStyle.glassmorphism
-            ? BorderRadius.circular(20)
+            ? BorderRadius.circular(16)
             : widget.borderRadius);
 
-    final content = Padding(
-      padding:
-          widget.barPadding ??
-          const EdgeInsetsDirectional.symmetric(vertical: 10, horizontal: 12),
-      child: Row(
-        children: [
-          if (widget.rank != null) ...[
-            SizedBox(
-              width: 28,
-              child: Text(
-                '${widget.rank}',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: colorScheme.primary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
+    return Material(
+      color: widget.backgroundColor ?? theme.cardColor,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _handleSongTap,
+        child: Padding(
+          padding:
+              widget.barPadding ??
+              const EdgeInsetsDirectional.symmetric(
+                vertical: 10,
+                horizontal: 12,
               ),
-            ),
-            const SizedBox(width: 10),
-          ],
-          _buildAlbumArt(colorScheme),
-          const SizedBox(width: 14),
-          Expanded(
-            child: _SongInfo(
-              title: _songTitle,
-              artist: _songArtist,
-              plays: plays,
-              colorScheme: colorScheme,
-            ),
-          ),
-          if (widget.onAdd != null)
-            IconButton(
-              padding: EdgeInsets.zero,
-              icon: Icon(
-                FluentIcons.add_circle_24_regular,
-                color: colorScheme.primary,
-              ),
-              tooltip: context.l10n!.addToPlaylist,
-              onPressed: widget.onAdd,
-            )
-          else
-            OverflowMenuButton<String>(
-              onSelected: (value) => _handleSongMenuAction(
-                context: context,
-                value: value,
-                song: widget.song,
-                ytid: _ytid,
-                songLikeStatus: _songLikeStatus,
-                songOfflineStatus: _songOfflineStatus,
-                songDownloadStatus: _songDownloadStatus,
-                onRemove: widget.onRemove,
-                onRename: () => _handleRenameSong(context),
-              ),
-              itemBuilder: (context) => _buildMenuItems(context, colorScheme),
-            ),
-        ],
-      ),
-    );
-
-    if (effects.useGlassBackdrop) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: effects.glassBlurSigma,
-              sigmaY: effects.glassBlurSigma,
-            ),
-            child: Material(
-              color: Colors.white.withValues(alpha: effects.glassOpacity),
-              child: InkWell(
-                onTap: _handleSongTap,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: radius,
-                    border: Border.all(
-                      color: Colors.white.withValues(
-                        alpha: effects.glassBorderOpacity,
-                      ),
-                      width: 1.5,
+          child: Row(
+            children: [
+              if (widget.rank != null) ...[
+                SizedBox(
+                  width: 28,
+                  child: Text(
+                    '${widget.rank}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: colorScheme.primary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  child: content,
+                ),
+                const SizedBox(width: 10),
+              ],
+              _buildAlbumArt(colorScheme),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _SongInfo(
+                  title: _songTitle,
+                  artist: _songArtist,
+                  plays: plays,
+                  colorScheme: colorScheme,
                 ),
               ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Container(
-        decoration: BoxDecoration(
-          color: widget.backgroundColor ?? theme.cardColor,
-          borderRadius: radius,
-          border: Border.all(
-            color: style == AppThemeStyle.neoBrutalism
-                ? const Color(0xFF111111)
-                : colorScheme.outline,
-            width: style == AppThemeStyle.neoBrutalism ? 2.5 : 1.0,
-          ),
-          boxShadow: effects.cardShadows(pressed: false),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: radius,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: _handleSongTap,
-            child: content,
+              if (widget.onAdd != null)
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    FluentIcons.add_circle_24_regular,
+                    color: colorScheme.primary,
+                  ),
+                  tooltip: context.l10n!.addToPlaylist,
+                  onPressed: widget.onAdd,
+                )
+              else
+                OverflowMenuButton<String>(
+                  onSelected: (value) => _handleSongMenuAction(
+                    context: context,
+                    value: value,
+                    song: widget.song,
+                    ytid: _ytid,
+                    songLikeStatus: _songLikeStatus,
+                    songOfflineStatus: _songOfflineStatus,
+                    songDownloadStatus: _songDownloadStatus,
+                    onRemove: widget.onRemove,
+                    onRename: () => _handleRenameSong(context),
+                  ),
+                  itemBuilder: (context) => _buildMenuItems(context, colorScheme),
+                ),
+            ],
           ),
         ),
       ),
@@ -707,7 +650,7 @@ class _SongInfo extends StatelessWidget {
           title,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             fontSize: 15,
             color: colorScheme.onSurface,
           ),

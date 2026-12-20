@@ -37,7 +37,7 @@ class ThemeBackground extends StatelessWidget {
             center: Alignment(-0.8, -0.8),
             radius: 1.8,
             colors: [
-              Color(0xFF3A1066),
+              Color(0xFF2A0A4A),
               Color(0xFF0B0614),
             ],
           ),
@@ -56,12 +56,15 @@ class ThemeBackground extends StatelessWidget {
       );
     }
 
-    return ColoredBox(
-      color: theme.scaffoldBackgroundColor == Colors.transparent
-          ? (style == AppThemeStyle.bentoGrid
-              ? const Color(0xFF0F172A)
-              : const Color(0xFFE4E9F2))
-          : theme.scaffoldBackgroundColor,
+    if (style == AppThemeStyle.bentoGrid) {
+      return Container(
+        color: const Color(0xFF0F172A),
+        child: child,
+      );
+    }
+
+    return Container(
+      color: const Color(0xFFE4E9F2),
       child: child,
     );
   }
@@ -71,12 +74,12 @@ class _DotGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF111111).withValues(alpha: 0.14)
+      ..color = const Color(0xFF111111).withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
-    const spacing = 18.0;
-    for (double x = 6; x < size.width; x += spacing) {
-      for (double y = 6; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), 1.3, paint);
+    const spacing = 24.0;
+    for (double x = 10; x < size.width; x += spacing) {
+      for (double y = 10; y < size.height; y += spacing) {
+        canvas.drawCircle(Offset(x, y), 1.1, paint);
       }
     }
   }

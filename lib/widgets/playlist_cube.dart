@@ -1,8 +1,6 @@
-import 'dart:ui';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
-import 'package:musify/theme/app_theme_extensions.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/widgets/playlist_artwork.dart';
 
@@ -30,20 +28,11 @@ class PlaylistCube extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final style = getStyleFromTheme(theme);
-    final effects = switch (style) {
-      AppThemeStyle.neumorphism => AppThemeEffects.neu,
-      AppThemeStyle.neoBrutalism => AppThemeEffects.brutal,
-      AppThemeStyle.neonDark => AppThemeEffects.neon,
-      AppThemeStyle.bentoGrid => AppThemeEffects.bento,
-      AppThemeStyle.glassmorphism => AppThemeEffects.glass,
-    };
-
     final radius = style == AppThemeStyle.neoBrutalism
         ? BorderRadius.zero
-        : BorderRadius.circular(style == AppThemeStyle.glassmorphism ? 22 : borderRadius);
-    final borderColor = style == AppThemeStyle.neoBrutalism
-        ? const Color(0xFF111111)
-        : theme.colorScheme.outline;
+        : BorderRadius.circular(
+            style == AppThemeStyle.glassmorphism ? 22 : borderRadius,
+          );
 
     final stack = Stack(
       children: [
@@ -61,41 +50,54 @@ class PlaylistCube extends StatelessWidget {
       ],
     );
 
-    if (effects.useGlassBackdrop) {
-      return ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: effects.glassBlurSigma,
-            sigmaY: effects.glassBlurSigma,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: effects.glassBorderOpacity),
-                width: 1.5,
-              ),
+    if (style == AppThemeStyle.neoBrutalism) {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: radius,
+          border: Border.all(color: const Color(0xFF111111), width: 2.0),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0xFF111111),
+              offset: Offset(4, 4),
+              blurRadius: 0,
             ),
-            child: stack,
-          ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: stack,
         ),
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(
-          color: borderColor,
-          width: style == AppThemeStyle.neoBrutalism ? 2.5 : 1.5,
+    if (style == AppThemeStyle.neonDark) {
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: theme.colorScheme.outline,
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: theme.colorScheme.primary.withValues(alpha: 0.45),
+              offset: Offset.zero,
+              blurRadius: 14,
+              spreadRadius: 1,
+            ),
+          ],
         ),
-        boxShadow: effects.cardShadows(pressed: false),
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: stack,
-      ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: stack,
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: radius,
+      child: stack,
     );
   }
 
@@ -126,7 +128,8 @@ class PlaylistCube extends StatelessWidget {
       child: Text(
         isAlbum ? context.l10n!.album : context.l10n!.playlist,
         style: TextStyle(
-          color: style == AppThemeStyle.neoBrutalism || style == AppThemeStyle.bentoGrid
+          color: style == AppThemeStyle.neoBrutalism ||
+                  style == AppThemeStyle.bentoGrid
               ? const Color(0xFF111111)
               : colorScheme.onPrimaryContainer,
           fontSize: 11,
