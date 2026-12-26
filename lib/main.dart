@@ -14,7 +14,6 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
- *
  *     For more information about Musify, including how to contribute,
  *     please visit: https://github.com/gokadzev/Musify
  */
@@ -271,7 +270,6 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
       builder: (lightColorScheme, darkColorScheme) {
         final selectedScheme = isDark ? darkColorScheme : lightColorScheme;
 
-        // Paksa pakai primaryColorSetting (kunci tema) agar tidak ketimpa wallpaper
         final themeColor = primaryColorSetting;
         final isCustomTheme = const {
           AppThemeKeys.neoBrutalism,
@@ -280,8 +278,10 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
           AppThemeKeys.neumorphism,
           AppThemeKeys.neonDark,
         }.contains(themeColor.toARGB32());
-        );
-        final seed = (!isCustomTheme && useSystemColor.value && selectedScheme != null)
+
+        final seed = (!isCustomTheme &&
+                useSystemColor.value &&
+                selectedScheme != null)
             ? selectedScheme.primary
             : themeColor;
 
