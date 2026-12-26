@@ -69,6 +69,65 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     _offlineNotifier.value = isSongAlreadyOffline(id);
   }
 
+  void _showQueueSheet(BuildContext context) {
+    final baseTheme = Theme.of(context);
+    final baseScheme = baseTheme.colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (sheetContext) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.78),
+                border: Border(
+                  top: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Theme(
+                  data: baseTheme.copyWith(
+                    brightness: Brightness.dark,
+                    scaffoldBackgroundColor: Colors.transparent,
+                    canvasColor: Colors.transparent,
+                    colorScheme: baseScheme.copyWith(
+                      brightness: Brightness.dark,
+                      onSurface: Colors.white,
+                      onSurfaceVariant: Colors.white70,
+                      surface: Colors.transparent,
+                      surfaceContainerLow:
+                          Colors.white.withValues(alpha: 0.07),
+                      surfaceContainer:
+                          Colors.white.withValues(alpha: 0.10),
+                      surfaceContainerHigh:
+                          Colors.white.withValues(alpha: 0.14),
+                      surfaceContainerHighest:
+                          Colors.white.withValues(alpha: 0.18),
+                    ),
+                    listTileTheme: const ListTileThemeData(
+                      textColor: Colors.white,
+                      iconColor: Colors.white70,
+                    ),
+                  ),
+                  child: const QueueWidget(isBottomSheet: true),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<MediaItem?>(
@@ -94,7 +153,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               body: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Background blur thumbnail di mode biasa & lirik
                   if (artwork != null)
                     Positioned.fill(
                       child: IgnorePointer(
@@ -112,8 +170,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         ),
                       ),
                     ),
-
-                  // Lapisan gelap biar teks tetap terbaca
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Container(
@@ -139,7 +195,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                       ),
                     ),
                   ),
-
                   SafeArea(
                     child: _showLyrics
                         ? _buildLyricsMode(
@@ -169,7 +224,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     );
   }
 
-  // ================= MODE BIASA =================
   Widget _buildNormalMode(
     BuildContext context,
     MediaItem? item,
@@ -191,7 +245,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
 
     return Column(
       children: [
-        // Top bar
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Row(
@@ -214,7 +267,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             ],
           ),
         ),
-
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -251,7 +303,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                             ),
                           ),
                           const SizedBox(height: 22),
-
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 28),
                             child: Row(
@@ -301,16 +352,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 14),
-
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 28),
                             child: _LyricPreview(item: item),
                           ),
-
                           const SizedBox(height: 10),
-
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Column(
@@ -382,9 +429,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 14),
-
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24),
                             child: Row(
@@ -455,14 +500,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             },
           ),
         ),
-
         _buildBottomActions(context, item),
         const SizedBox(height: 12),
       ],
     );
   }
 
-  // ================= MODE LIRIK =================
   Widget _buildLyricsMode(
     BuildContext context,
     MediaItem? item,
@@ -539,7 +582,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     );
   }
 
-  // ================= BOTTOM ACTIONS =================
   Widget _buildBottomActions(BuildContext context, MediaItem? item) {
     final audioId = item?.extras?['ytid']?.toString();
     final isLocal = isLocalSongId(audioId);
@@ -556,7 +598,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             ),
             onPressed: () => _showSleepTimerDialog(context),
           ),
-
           if (!offlineMode.value && !isLocal)
             IconButton(
               icon: const Icon(
@@ -574,22 +615,13 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             )
           else
             const SizedBox(width: 48),
-
           IconButton(
             icon: const Icon(
               FluentIcons.text_bullet_list_ltr_24_regular,
               color: Colors.white70,
             ),
-            onPressed: () {
-              showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (_) => const QueueWidget(isBottomSheet: true),
-              );
-            },
+            onPressed: () => _showQueueSheet(context),
           ),
-
           IconButton(
             icon: Icon(
               _showLyrics
@@ -604,7 +636,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     );
   }
 
-  // ================= MENU 3 TITIK =================
   void _showSongMenu(BuildContext context, MediaItem? item) {
     if (item == null) return;
     final artist = item.artist?.trim() ?? '';
@@ -766,7 +797,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     }
   }
 
-  // ================= SLEEP TIMER =================
   void _showSleepTimerDialog(BuildContext context) {
     showDialog<void>(
       context: context,
@@ -840,7 +870,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   }
 }
 
-// ================= BUTTONS =================
 class _ShuffleButton extends StatelessWidget {
   const _ShuffleButton({required this.size});
   final double size;
@@ -911,7 +940,6 @@ class _RepeatButton extends StatelessWidget {
   }
 }
 
-// ================= LYRIC PREVIEW =================
 class _LyricPreview extends StatefulWidget {
   const _LyricPreview({required this.item});
 
@@ -1015,7 +1043,6 @@ class _LyricPreviewState extends State<_LyricPreview> {
   }
 }
 
-// ================= LYRICS PANEL =================
 class _LyricsPanel extends StatefulWidget {
   const _LyricsPanel({required this.mediaItem});
 
