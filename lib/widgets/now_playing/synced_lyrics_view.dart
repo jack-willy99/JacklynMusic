@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,12 +114,37 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
     return '${seconds > 0 ? '+' : ''}${seconds.toStringAsFixed(1)}s';
   }
 
+  /// Blur bertingkat:
+  /// 1. jarak 3+ baris -> blur 4.0, opacity 0.25
+  /// 2. jarak 2 baris -> blur 2.4, opacity 0.45
+  /// 3. baris aktif -> blur 0, opacity 1.0
+  /// 4. jarak 1 baris ke depan -> blur 1.2, opacity 0.55
+  /// 5. jarak 2+ baris ke depan -> blur 2.8, opacity 0.35
+  double _blurFor(int index) {
+    if (_activeIndex < 0) return 2.4;
+    final diff = index - _activeIndex;
+    if (diff == 0) return 0.0;
+    if (diff == 1) return 1.2;
+    if (diff == -1) return 2.4;
+    if (diff == 2) return 2.8;
+    if (diff < -1) return 4.0;
+    return 4.0;
+  }
+
+  double _opacityFor(int index) {
+    if (_activeIndex < 0) return 0.5;
+    final diff = index - _activeIndex;
+    if (diff == 0) return 1.0;
+    if (diff == 1) return 0.55;
+    if (diff == -1) return 0.45;
+    if (diff == 2) return 0.35;
+    if (diff < -1) return 0.25;
+    return 0.25;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textColor = Colors.white;
     final lines = _lines;
-
     return Column(
       children: [
         Expanded(
@@ -132,7 +158,7 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
             },
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final edgePadding = constraints.maxHeight * 0.4;
+                final edgePadding = constraints.maxHeight * 0.35;
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     20,
@@ -144,15 +170,13 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
                   child: Column(
                     children: [
                       for (var i = 0; i < lines.length; i++)
-                        _buildLine(i, lines[i], textColor),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 24),
-                        child: Text(
-                          '© ${widget.lyrics.source}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: textColor.withValues(alpha: 0.4),
-                          ),
+                        _buildLine(i, lines[i]),
+                      const SizedBox(height: 24),
+                      Text(
+                        '© ${widget.lyrics.source}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.35),
                         ),
                       ),
                     ],
@@ -162,30 +186,42 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
             ),
           ),
         ),
-        _buildOffsetControls(colorScheme.onSurfaceVariant),
+        _buildOffsetControls(Colors.white70),
       ],
     );
   }
 
-  Widget _buildLine(int index, LyricLine line, Color baseColor) {
+  Widget _buildLine(int index, LyricLine line) {
     final isActive = index == _activeIndex;
+    final blur = _blurFor(index);
+    final opacity = _opacityFor(index);
+
+    Widget textWidget = AnimatedDefaultTextStyle(
+      duration: const Duration(milliseconds: 200),
+      style: TextStyle(
+        fontSize: isActive ? 22 : 18,
+        height: 1.35,
+        fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
+        color: Colors.white.withValues(alpha: opacity),
+      ),
+      textAlign: TextAlign.left,
+      child: Text(line.text.isEmpty ? '♪' : line.text),
+    );
+
+    if (blur > 0) {
+      textWidget = ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: textWidget,
+      );
+    }
+
     return GestureDetector(
       key: _lineKeys[index],
       behavior: HitTestBehavior.opaque,
       onTap: () => _seekToLine(line),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: AnimatedDefaultTextStyle(
-          duration: const Duration(milliseconds: 200),
-          style: TextStyle(
-            fontSize: 20,
-            height: 1.4,
-            fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
-            color: baseColor.withValues(alpha: isActive ? 1 : 0.4),
-          ),
-          textAlign: TextAlign.left,
-          child: Text(line.text.isEmpty ? '♪' : line.text),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: textWidget,
       ),
     );
   }
