@@ -273,8 +273,13 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
 
         // Paksa pakai primaryColorSetting (kunci tema) agar tidak ketimpa wallpaper
         final themeColor = primaryColorSetting;
-        final isCustomTheme = AppThemeKeys.values.contains(
-          themeColor.toARGB32(),
+        final isCustomTheme = const {
+          AppThemeKeys.neoBrutalism,
+          AppThemeKeys.glassmorphism,
+          AppThemeKeys.bentoGrid,
+          AppThemeKeys.neumorphism,
+          AppThemeKeys.neonDark,
+        }.contains(themeColor.toARGB32());
         );
         final seed = (!isCustomTheme && useSystemColor.value && selectedScheme != null)
             ? selectedScheme.primary

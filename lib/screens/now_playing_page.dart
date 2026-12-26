@@ -288,14 +288,14 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    formatDuration(position),
+                    formatDuration(position.inSeconds),
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
                     ),
                   ),
                   Text(
-                    formatDuration(duration),
+                    formatDuration(position.inSeconds),
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
@@ -413,7 +413,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               ),
               IconButton(
                 icon: const Icon(
-                  FluentIcons.arrow_repeat_24_regular,
+                  FluentIcons.arrow_repeat_all_24_regular,
                   color: Colors.white70,
                 ),
                 onPressed: () {},
@@ -427,7 +427,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               ),
               IconButton(
                 icon: const Icon(
-                  FluentIcons.quote_24_regular,
+                  FluentIcons.text_quote_24_regular,
                   color: Colors.white,
                 ),
                 onPressed: () => setState(() => _showLyrics = true),
@@ -553,7 +553,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               ),
               IconButton(
                 icon: const Icon(
-                  FluentIcons.arrow_repeat_24_regular,
+                  FluentIcons.arrow_repeat_all_24_regular,
                   color: Colors.white70,
                 ),
                 onPressed: () {},
@@ -567,7 +567,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               ),
               IconButton(
                 icon: const Icon(
-                  FluentIcons.quote_24_filled,
+                  FluentIcons.text_quote_24_filled,
                   color: Colors.white,
                 ),
                 onPressed: () => setState(() => _showLyrics = false),
