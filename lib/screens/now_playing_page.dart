@@ -94,12 +94,15 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               body: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (artwork != null && !_showLyrics)
+                  // Background blur thumbnail di mode biasa & lirik
+                  if (artwork != null)
                     Positioned.fill(
                       child: IgnorePointer(
                         child: ImageFiltered(
-                          imageFilter:
-                              ImageFilter.blur(sigmaX: 35, sigmaY: 35),
+                          imageFilter: ImageFilter.blur(
+                            sigmaX: _showLyrics ? 45 : 35,
+                            sigmaY: _showLyrics ? 45 : 35,
+                          ),
                           child: CachedNetworkImage(
                             imageUrl: artwork,
                             fit: BoxFit.cover,
@@ -109,6 +112,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         ),
                       ),
                     ),
+
+                  // Lapisan gelap biar teks tetap terbaca
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Container(
@@ -117,23 +122,24 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: _showLyrics
-                                ? const [
-                                    Color(0xFF0A0A0F),
-                                    Color(0xFF0A0A0F),
+                                ? [
+                                    Colors.black.withValues(alpha: 0.55),
+                                    Colors.black.withValues(alpha: 0.78),
+                                    const Color(0xFF0A0A0F)
+                                        .withValues(alpha: 0.92),
                                   ]
                                 : [
                                     Colors.black.withValues(alpha: 0.10),
                                     Colors.black.withValues(alpha: 0.80),
                                     const Color(0xFF0A0A0F),
                                   ],
-                            stops: _showLyrics
-                                ? null
-                                : const [0.0, 0.55, 1.0],
+                            stops: const [0.0, 0.55, 1.0],
                           ),
                         ),
                       ),
                     ),
                   ),
+
                   SafeArea(
                     child: _showLyrics
                         ? _buildLyricsMode(
@@ -209,234 +215,247 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           ),
         ),
 
-        // Semua konten atas mulai dari sini (thumbnail paling atas)
         Expanded(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 6),
-                Center(
-                  child: SizedBox(
-                    width: artSize,
-                    height: artSize,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: artwork != null
-                          ? CachedNetworkImage(
-                              imageUrl: artwork,
-                              fit: BoxFit.cover,
-                              errorWidget: (_, __, ___) =>
-                                  const NullArtworkWidget(iconSize: 60),
-                            )
-                          : const NullArtworkWidget(iconSize: 60),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: SizedBox(
+                              width: artSize,
+                              height: artSize,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(24),
+                                child: artwork != null
+                                    ? CachedNetworkImage(
+                                        imageUrl: artwork,
+                                        fit: BoxFit.cover,
+                                        errorWidget: (_, __, ___) =>
+                                            const NullArtworkWidget(
+                                          iconSize: 60,
+                                        ),
+                                      )
+                                    : const NullArtworkWidget(iconSize: 60),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 28),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        artist,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                ValueListenableBuilder<bool>(
+                                  valueListenable: _likeNotifier,
+                                  builder: (_, isLiked, __) => IconButton(
+                                    icon: Icon(
+                                      isLiked
+                                          ? FluentIcons.heart_24_filled
+                                          : FluentIcons.heart_24_regular,
+                                      color: Colors.white,
+                                      size: 26,
+                                    ),
+                                    onPressed: () => _toggleLike(item),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 28),
+                            child: _LyricPreview(item: item),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Column(
+                              children: [
+                                SliderTheme(
+                                  data: SliderTheme.of(context).copyWith(
+                                    trackHeight: 4,
+                                    thumbShape:
+                                        const RoundSliderThumbShape(
+                                      enabledThumbRadius: 7,
+                                    ),
+                                    activeTrackColor: Colors.white,
+                                    inactiveTrackColor: Colors.white24,
+                                    thumbColor: Colors.white,
+                                    overlayColor: Colors.white24,
+                                  ),
+                                  child: Slider(
+                                    min: 0,
+                                    max: maxMs,
+                                    value: sliderValue,
+                                    onChangeStart: (v) {
+                                      setState(() {
+                                        _isDragging = true;
+                                        _dragValue = v;
+                                      });
+                                    },
+                                    onChanged: (v) {
+                                      setState(() => _dragValue = v);
+                                    },
+                                    onChangeEnd: (v) {
+                                      setState(() => _isDragging = false);
+                                      unawaited(
+                                        audioHandler.seek(
+                                          Duration(milliseconds: v.round()),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        formatDuration(
+                                          _isDragging
+                                              ? _dragValue.round() ~/ 1000
+                                              : position.inSeconds,
+                                        ),
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      Text(
+                                        formatDuration(duration.inSeconds),
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: [
+                                const _ShuffleButton(size: 24),
+                                IconButton(
+                                  icon: const Icon(
+                                    FluentIcons.previous_24_filled,
+                                    color: Colors.white,
+                                    size: 32,
+                                  ),
+                                  onPressed: () => unawaited(
+                                    audioHandler.skipToPrevious(
+                                      playWhenReady:
+                                          audioHandler.shouldContinuePlayback,
+                                    ),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    if (playing) {
+                                      unawaited(audioHandler.pause());
+                                    } else {
+                                      unawaited(audioHandler.play());
+                                    }
+                                  },
+                                  child: Container(
+                                    width: 66,
+                                    height: 66,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      playing
+                                          ? FluentIcons.pause_24_filled
+                                          : FluentIcons.play_24_filled,
+                                      color: Colors.black,
+                                      size: 34,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    FluentIcons.next_24_filled,
+                                    color: Colors.white,
+                                    size: 32,
+                                  ),
+                                  onPressed: () => unawaited(
+                                    audioHandler.skipToNext(
+                                      playWhenReady:
+                                          audioHandler.shouldContinuePlayback,
+                                    ),
+                                  ),
+                                ),
+                                const _RepeatButton(size: 24),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 22),
-
-                // Judul + artis + love
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              artist,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ValueListenableBuilder<bool>(
-                        valueListenable: _likeNotifier,
-                        builder: (_, isLiked, __) => IconButton(
-                          icon: Icon(
-                            isLiked
-                                ? FluentIcons.heart_24_filled
-                                : FluentIcons.heart_24_regular,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                          onPressed: () => _toggleLike(item),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // Preview 2 baris lirik aktif
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: _LyricPreview(item: item),
-                ),
-
-                const SizedBox(height: 10),
-
-                // Slider
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 7,
-                          ),
-                          activeTrackColor: Colors.white,
-                          inactiveTrackColor: Colors.white24,
-                          thumbColor: Colors.white,
-                          overlayColor: Colors.white24,
-                        ),
-                        child: Slider(
-                          min: 0,
-                          max: maxMs,
-                          value: sliderValue,
-                          onChangeStart: (v) {
-                            setState(() {
-                              _isDragging = true;
-                              _dragValue = v;
-                            });
-                          },
-                          onChanged: (v) {
-                            setState(() => _dragValue = v);
-                          },
-                          onChangeEnd: (v) {
-                            setState(() => _isDragging = false);
-                            unawaited(
-                              audioHandler
-                                  .seek(Duration(milliseconds: v.round())),
-                            );
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              formatDuration(
-                                _isDragging
-                                    ? _dragValue.round() ~/ 1000
-                                    : position.inSeconds,
-                              ),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
-                            ),
-                            Text(
-                              formatDuration(duration.inSeconds),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // Kontrol utama
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const _ShuffleButton(size: 24),
-                      IconButton(
-                        icon: const Icon(
-                          FluentIcons.previous_24_filled,
-                          color: Colors.white,
-                          size: 32,
-                        ),
-                        onPressed: () => unawaited(
-                          audioHandler.skipToPrevious(
-                            playWhenReady:
-                                audioHandler.shouldContinuePlayback,
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          if (playing) {
-                            unawaited(audioHandler.pause());
-                          } else {
-                            unawaited(audioHandler.play());
-                          }
-                        },
-                        child: Container(
-                          width: 66,
-                          height: 66,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            playing
-                                ? FluentIcons.pause_24_filled
-                                : FluentIcons.play_24_filled,
-                            color: Colors.black,
-                            size: 34,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(
-                          FluentIcons.next_24_filled,
-                          color: Colors.white,
-                          size: 32,
-                        ),
-                        onPressed: () => unawaited(
-                          audioHandler.skipToNext(
-                            playWhenReady:
-                                audioHandler.shouldContinuePlayback,
-                          ),
-                        ),
-                      ),
-                      const _RepeatButton(size: 24),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-              ],
-            ),
+              );
+            },
           ),
         ),
 
-        // Bottom actions dipaku di bawah
         _buildBottomActions(context, item),
         const SizedBox(height: 12),
       ],
@@ -530,7 +549,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Sleep timer
           IconButton(
             icon: const Icon(
               FluentIcons.timer_24_regular,
@@ -539,7 +557,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             onPressed: () => _showSleepTimerDialog(context),
           ),
 
-          // Add to playlist
           if (!offlineMode.value && !isLocal)
             IconButton(
               icon: const Icon(
@@ -558,7 +575,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           else
             const SizedBox(width: 48),
 
-          // Queue — pakai showModalBottomSheet langsung
           IconButton(
             icon: const Icon(
               FluentIcons.text_bullet_list_ltr_24_regular,
@@ -574,7 +590,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             },
           ),
 
-          // Lyrics toggle
           IconButton(
             icon: Icon(
               _showLyrics
