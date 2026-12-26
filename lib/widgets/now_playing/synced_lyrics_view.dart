@@ -102,12 +102,12 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
     final lines = _lines;
     return LayoutBuilder(
       builder: (context, c) {
-        final pad = c.maxHeight * 0.3;
+        final pad = c.maxHeight * 0.25;
         return SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.fromLTRB(18, pad, 18, pad),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < lines.length; i++) _buildLine(i, lines[i]),
             ],
@@ -125,13 +125,17 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
     Widget w = AnimatedDefaultTextStyle(
       duration: const Duration(milliseconds: 180),
       style: TextStyle(
-        fontSize: isActive ? 22 : 18,
-        height: 1.35,
+        fontSize: isActive ? 26 : 21,
+        height: 1.32,
         fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
         color: Colors.white.withValues(alpha: op),
       ),
       textAlign: TextAlign.left,
-      child: Text(line.text.isEmpty ? '♪' : line.text),
+      child: Text(
+        line.text.isEmpty ? '♪' : line.text,
+        softWrap: true,
+        overflow: TextOverflow.visible,
+      ),
     );
 
     if (blur > 0) {
@@ -146,7 +150,7 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
       behavior: HitTestBehavior.opaque,
       onTap: () => unawaited(audioHandler.seek(line.start)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 9),
         child: w,
       ),
     );

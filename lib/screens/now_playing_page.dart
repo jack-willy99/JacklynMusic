@@ -20,7 +20,6 @@ import 'package:musify/utilities/mediaitem.dart';
 import 'package:musify/utilities/playlist_dialogs.dart';
 import 'package:musify/widgets/no_artwork_cube.dart';
 import 'package:musify/widgets/now_playing/synced_lyrics_view.dart';
-import 'package:musify/widgets/queue_list_view.dart';
 
 class NowPlayingPage extends StatefulWidget {
   const NowPlayingPage({super.key});
@@ -70,61 +69,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   }
 
   void _showQueueSheet(BuildContext context) {
-    final baseTheme = Theme.of(context);
-    final baseScheme = baseTheme.colorScheme;
-
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
-      builder: (sheetContext) {
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.78),
-                border: Border(
-                  top: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.12),
-                  ),
-                ),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Theme(
-                  data: baseTheme.copyWith(
-                    brightness: Brightness.dark,
-                    scaffoldBackgroundColor: Colors.transparent,
-                    canvasColor: Colors.transparent,
-                    colorScheme: baseScheme.copyWith(
-                      brightness: Brightness.dark,
-                      onSurface: Colors.white,
-                      onSurfaceVariant: Colors.white70,
-                      surface: Colors.transparent,
-                      surfaceContainerLow:
-                          Colors.white.withValues(alpha: 0.07),
-                      surfaceContainer:
-                          Colors.white.withValues(alpha: 0.10),
-                      surfaceContainerHigh:
-                          Colors.white.withValues(alpha: 0.14),
-                      surfaceContainerHighest:
-                          Colors.white.withValues(alpha: 0.18),
-                    ),
-                    listTileTheme: const ListTileThemeData(
-                      textColor: Colors.white,
-                      iconColor: Colors.white70,
-                    ),
-                  ),
-                  child: const QueueWidget(isBottomSheet: true),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (_) => const _CustomQueueSheet(),
     );
   }
 
@@ -806,7 +756,11 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
-              title: Text(ctx.l10n!.sleepTimer),
+              backgroundColor: const Color(0xFF16161E),
+              title: Text(
+                ctx.l10n!.sleepTimer,
+                style: const TextStyle(color: Colors.white),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -817,7 +771,11 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     children: [
                       ...[15, 30, 45, 60].map(
                         (mins) => ActionChip(
-                          label: Text('$mins min'),
+                          label: Text(
+                            '$mins min',
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                          backgroundColor: Colors.white12,
                           onPressed: () {
                             setDialogState(() {
                               hours = mins ~/ 60;
@@ -827,7 +785,11 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         ),
                       ),
                       ActionChip(
-                        label: Text(ctx.l10n!.endOfSong),
+                        label: Text(
+                          ctx.l10n!.endOfSong,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        backgroundColor: Colors.white12,
                         onPressed: () {
                           audioHandler.setSleepTimerEndOfSong();
                           Navigator.pop(ctx);
@@ -840,6 +802,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     '${hours.toString().padLeft(2, '0')} : '
                     '${minutes.toString().padLeft(2, '0')}',
                     style: const TextStyle(
+                      color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -849,7 +812,10 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text(ctx.l10n!.cancel),
+                  child: Text(
+                    ctx.l10n!.cancel,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -866,6 +832,280 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           },
         );
       },
+    );
+  }
+}
+
+// ================= CUSTOM QUEUE SHEET =================
+class _CustomQueueSheet extends StatelessWidget {
+  const _CustomQueueSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.68;
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        child: Container(
+          height: maxHeight,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.86),
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white30,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                StreamBuilder<List<Map>>(
+                  stream: audioHandler.queueAsMapStream,
+                  builder: (context, snap) {
+                    final queue = snap.data ?? const <Map>[];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            FluentIcons.text_bullet_list_ltr_24_filled,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Queue',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  '${queue.length} songs',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: shuffleNotifier,
+                            builder: (_, value, __) => IconButton(
+                              icon: Icon(
+                                value
+                                    ? FluentIcons.arrow_shuffle_24_filled
+                                    : FluentIcons.arrow_shuffle_24_regular,
+                                color: value
+                                    ? const Color(0xFFFFD600)
+                                    : Colors.white70,
+                              ),
+                              onPressed: () {
+                                final next = !value;
+                                shuffleNotifier.value = next;
+                                unawaited(
+                                  audioHandler.setShuffleMode(
+                                    next
+                                        ? AudioServiceShuffleMode.all
+                                        : AudioServiceShuffleMode.none,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () async {
+                              await audioHandler.stop();
+                              audioHandler.updateQueue(const <MediaItem>[]);
+                            },
+                            icon: const Icon(
+                              FluentIcons.dismiss_24_regular,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'Clear',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 6),
+                Divider(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  height: 1,
+                ),
+                Expanded(
+                  child: StreamBuilder<List<Map>>(
+                    stream: audioHandler.queueAsMapStream,
+                    builder: (context, queueSnap) {
+                      final queue = queueSnap.data ?? const <Map>[];
+                      if (queue.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'Queue is empty',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                        );
+                      }
+
+                      return StreamBuilder<MediaItem?>(
+                        stream: audioHandler.mediaItem,
+                        builder: (context, currentSnap) {
+                          final currentId =
+                              currentSnap.data?.extras?['ytid']?.toString();
+
+                          return ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                            itemCount: queue.length,
+                            itemBuilder: (context, index) {
+                              final song = queue[index];
+                              final ytid = song['ytid']?.toString();
+                              final isCurrent =
+                                  ytid != null && ytid == currentId;
+                              final title = song['title']?.toString() ?? '';
+                              final artist = song['artist']?.toString() ?? '';
+                              final image = (song['lowResImage'] ??
+                                      song['image'] ??
+                                      song['highResImage'])
+                                  ?.toString();
+
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: Material(
+                                  color: isCurrent
+                                      ? const Color(0xFF00C896)
+                                          .withValues(alpha: 0.28)
+                                      : Colors.white.withValues(alpha: 0.06),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () {
+                                      unawaited(
+                                        audioHandler.skipToQueueItem(index),
+                                      );
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            child: SizedBox(
+                                              width: 46,
+                                              height: 46,
+                                              child: image != null &&
+                                                      image.isNotEmpty
+                                                  ? CachedNetworkImage(
+                                                      imageUrl: image,
+                                                      fit: BoxFit.cover,
+                                                      errorWidget:
+                                                          (_, __, ___) =>
+                                                              const NullArtworkWidget(
+                                                        iconSize: 20,
+                                                        size: 46,
+                                                      ),
+                                                    )
+                                                  : const NullArtworkWidget(
+                                                      iconSize: 20,
+                                                      size: 46,
+                                                    ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  title,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  artist,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white70,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: Icon(
+                                              isCurrent
+                                                  ? FluentIcons.music_note_2_24_filled
+                                                  : FluentIcons.reorder_24_regular,
+                                              color: isCurrent
+                                                  ? Colors.white
+                                                  : Colors.white54,
+                                              size: 20,
+                                            ),
+                                            onPressed: () {
+                                              unawaited(
+                                                audioHandler
+                                                    .skipToQueueItem(index),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -985,11 +1225,11 @@ class _LyricPreviewState extends State<_LyricPreview> {
       future: _future,
       builder: (context, snap) {
         if (!snap.hasData) {
-          return const SizedBox(height: 36);
+          return const SizedBox(height: 40);
         }
         final lyrics = snap.data;
         if (lyrics == null || lyrics.isEmpty == true) {
-          return const SizedBox(height: 36);
+          return const SizedBox(height: 40);
         }
 
         return StreamBuilder<PositionData>(
@@ -998,7 +1238,7 @@ class _LyricPreviewState extends State<_LyricPreview> {
             final pos = posSnap.data?.position ?? Duration.zero;
             final idx = lyrics.lineIndexAt(pos);
             final lines = lyrics.synced as List<dynamic>? ?? const [];
-            if (lines.isEmpty) return const SizedBox(height: 36);
+            if (lines.isEmpty) return const SizedBox(height: 40);
 
             final safeIdx = idx.clamp(0, lines.length - 1);
             final current = lines[safeIdx].text as String? ?? '';
@@ -1006,30 +1246,30 @@ class _LyricPreviewState extends State<_LyricPreview> {
                 ? lines[safeIdx + 1].text as String? ?? ''
                 : '';
 
-            return SizedBox(
-              height: 36,
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     current,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    softWrap: true,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 13,
+                      fontSize: 15.5,
+                      height: 1.3,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   if (next.isNotEmpty)
                     Text(
                       next,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      softWrap: true,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.45),
-                        fontSize: 12,
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 14,
+                        height: 1.3,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -1097,7 +1337,7 @@ class _LyricsPanelState extends State<_LyricsPanel> {
           return const Center(
             child: Text(
               'Lyrics not available',
-              style: TextStyle(color: Colors.white70),
+              style: TextStyle(color: Colors.white70, fontSize: 16),
             ),
           );
         }
