@@ -286,7 +286,7 @@ class NavigationManager {
                 path: 'license',
                 pageBuilder: (context, state) => _pushPage(
                   child: const LicensePage(
-                    applicationName: 'Musify',
+                    applicationName: 'JacklynMusic',
                     applicationVersion: appVersion,
                   ),
                   state: state,

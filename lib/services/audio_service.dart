@@ -1617,7 +1617,7 @@ class MusifyAudioHandler extends BaseAudioHandler implements AndroidAutoHost {
 
     await playPlaylistSong(
       playlist: {
-        'title': 'Musify',
+        'title': 'JacklynMusic',
         'source': 'system-recent',
         'list': [normalisedSong],
       },
