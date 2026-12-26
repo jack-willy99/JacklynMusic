@@ -1075,7 +1075,7 @@ class _CustomQueueSheet extends StatelessWidget {
                                             icon: Icon(
                                               isCurrent
                                                   ? FluentIcons.music_note_2_24_filled
-                                                  : FluentIcons.reorder_24_regular,
+                                                  : FluentIcons.apps_list_24_filled,
                                               color: isCurrent
                                                   ? Colors.white
                                                   : Colors.white54,
