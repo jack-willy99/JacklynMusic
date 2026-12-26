@@ -1,25 +1,5 @@
-/*
- *     Copyright (C) 2026 Valeri Gokadze
- *
- *     Musify is free software: you can redistribute it and/or modify
- *     it under the terms of the GNU General Public License as published by
- *     the Free Software Foundation, either version 3 of the License, or
- *     (at your option) any later version.
- *
- *     Musify is distributed in the hope that it will be useful,
- *     but WITHOUT ANY WARRANTY; without even the implied warranty of
- *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *     GNU General Public License for more details.
- *
- *     You should have received a copy of the GNU General Public License
- *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
- */
-
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -41,6 +21,7 @@ class NowPlayingArtwork extends StatelessWidget {
     required this.metadata,
     required this.lyricsController,
   });
+
   final Size size;
   final MediaItem metadata;
   final FlipCardController lyricsController;
@@ -52,47 +33,94 @@ class NowPlayingArtwork extends StatelessWidget {
     final screenHeight = size.height;
     final isLandscape = screenWidth > screenHeight;
     final isDesktop = screenWidth > 800;
+
     final imageSize = isDesktop
         ? screenHeight * 0.38
         : isLandscape
-        ? screenHeight * 0.45
-        : screenWidth < 360
-        ? screenWidth * 0.75
-        : screenWidth < 600
-        ? screenWidth * 0.80
-        : screenWidth * 0.65;
+            ? screenHeight * 0.45
+            : screenWidth < 360
+                ? screenWidth * 0.75
+                : screenWidth < 600
+                    ? screenWidth * 0.80
+                    : screenWidth * 0.65;
 
-    const borderRadius = 24.0;
+    final artworkUrl = metadata.artUri?.toString();
 
-    return FlipCard(
-      rotateSide: RotateSide.right,
-      onTapFlipping:
-          !offlineMode.value &&
-          !(metadata.extras?['isLive'] ?? false) &&
-          !isLocalSongId(metadata.extras?['ytid']),
-      controller: lyricsController,
-      frontWidget: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.zero,
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.15),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.zero,
-              child: SongArtworkWidget(
-                metadata: metadata,
-                size: imageSize,
-                errorWidgetIconSize: size.width / 8,
-                borderRadius: borderRadius,
+    return Stack(
+      children: [
+        // Background blur penuh (khusus tampilan normal / front)
+        if (!isDesktop && artworkUrl != null)
+          Positioned.fill(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 35, sigmaY: 35),
+              child: Image.network(
+                artworkUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
+            ),
+          ),
+        if (!isDesktop)
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.15),
+                    Colors.black.withValues(alpha: 0.65),
+                    const Color(0xFF0A0A0F),
+                  ],
+                  stops: const [0.0, 0.5, 1.0],
+                ),
+              ),
+            ),
+          ),
+        Center(
+          child: FlipCard(
+            rotateSide: RotateSide.right,
+            onTapFlipping: !offlineMode.value &&
+                !(metadata.extras?['isLive'] ?? false) &&
+                !isLocalSongId(metadata.extras?['ytid']),
+            controller: lyricsController,
+            frontWidget: _buildFront(context, metadata, imageSize, colorScheme),
+            backWidget: _buildBack(context, metadata, imageSize, colorScheme),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFront(
+    BuildContext context,
+    MediaItem metadata,
+    double imageSize,
+    ColorScheme colorScheme,
+  ) {
+    return Container(
+      width: imageSize,
+      height: imageSize,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 28,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SongArtworkWidget(
+              metadata: metadata,
+              size: imageSize,
+              errorWidgetIconSize: imageSize / 4,
+              borderRadius: 24,
             ),
             Positioned(
               right: 10,
@@ -102,28 +130,37 @@ class NowPlayingArtwork extends StatelessWidget {
           ],
         ),
       ),
-      backWidget: Container(
-        width: imageSize,
-        height: imageSize,
-        decoration: BoxDecoration(
-          color: colorScheme.secondaryContainer,
-          borderRadius: BorderRadius.zero,
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.15),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-              spreadRadius: 2,
-            ),
-          ],
-        ),
+    );
+  }
+
+  Widget _buildBack(
+    BuildContext context,
+    MediaItem metadata,
+    double imageSize,
+    ColorScheme colorScheme,
+  ) {
+    return Container(
+      width: imageSize,
+      height: imageSize,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0A0A0F).withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 28,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
         child: _LyricsView(metadata: metadata),
       ),
     );
   }
 }
 
-/// Fetches and caches lyrics lazily per song.
 class _LyricsView extends StatefulWidget {
   const _LyricsView({required this.metadata});
   final MediaItem metadata;
@@ -170,27 +207,27 @@ class _LyricsViewState extends State<_LyricsView> {
     final colorScheme = Theme.of(context).colorScheme;
 
     Widget unavailable() => Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FluentIcons.text_quote_24_regular,
-            size: 48,
-            color: colorScheme.onSecondaryContainer.withValues(alpha: 0.5),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                FluentIcons.text_quote_24_regular,
+                size: 48,
+                color: Colors.white.withValues(alpha: 0.4),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                context.l10n!.lyricsNotAvailable,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white70,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n!.lyricsNotAvailable,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: colorScheme.onSecondaryContainer,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
+        );
 
     return AsyncLoader<Lyrics?>(
       future: _lyricsFuture,
@@ -199,8 +236,6 @@ class _LyricsViewState extends State<_LyricsView> {
       builder: (context, lyrics) {
         if (lyrics == null || lyrics.isEmpty) return unavailable();
 
-        // Re-evaluated when the setting changes, so toggling it takes effect
-        // without reloading the lyrics.
         return ValueListenableBuilder<bool>(
           valueListenable: syncedLyricsEnabled,
           builder: (context, syncedEnabled, _) {
@@ -209,14 +244,14 @@ class _LyricsViewState extends State<_LyricsView> {
             }
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               physics: const BouncingScrollPhysics(),
               child: Text(
                 formatPlainLyrics(lyrics),
-                style: TextStyle(
-                  fontSize: 18,
+                style: const TextStyle(
+                  fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: colorScheme.onSecondaryContainer,
+                  color: Colors.white70,
                   height: 1.6,
                 ),
                 textAlign: TextAlign.center,
@@ -232,12 +267,11 @@ class _LyricsViewState extends State<_LyricsView> {
 typedef _AudioQualityInfo = ({int bitrateKbps, String codec});
 
 String _normalizeCodec(String codec) => switch (codec) {
-  final c when c.startsWith('opus') => 'Opus',
-  final c when c.startsWith('mp4a') => 'AAC',
-  final c => c,
-};
+      final c when c.startsWith('opus') => 'Opus',
+      final c when c.startsWith('mp4a') => 'AAC',
+      final c => c,
+    };
 
-/// Resolves a song's stored or playback audio quality, or null if unavailable.
 Future<_AudioQualityInfo?> _resolveAudioQuality(String ytid) async {
   if (isLocalSongId(ytid)) return null;
   final offlineSong = getOfflineSongByYtid(ytid);
@@ -248,8 +282,6 @@ Future<_AudioQualityInfo?> _resolveAudioQuality(String ytid) async {
   }
   if (offlineSong.isNotEmpty || offlineMode.value) return null;
 
-  // Free for a song that is playing: the stream it picked is already resolved
-  // and cached, so this reads it back instead of asking YouTube again.
   final stream = await fetchBestAudioStream(ytid);
   if (stream == null) return null;
 
@@ -259,7 +291,6 @@ Future<_AudioQualityInfo?> _resolveAudioQuality(String ytid) async {
   );
 }
 
-/// Shows the current song's resolved audio bitrate and codec.
 class _AudioQualityBadge extends StatefulWidget {
   const _AudioQualityBadge({required this.metadata});
   final MediaItem metadata;
@@ -309,7 +340,7 @@ class _AudioQualityBadgeState extends State<_AudioQualityBadge> {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             '${info.bitrateKbps} kbps • ${info.codec}',

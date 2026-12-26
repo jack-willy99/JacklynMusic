@@ -1,24 +1,3 @@
-/*
- *     Copyright (C) 2026 Valeri Gokadze
- *
- *     Musify is free software: you can redistribute it and/or modify
- *     it under the terms of the GNU General Public License as published by
- *     the Free Software Foundation, either version 3 of the License, or
- *     (at your option) any later version.
- *
- *     Musify is distributed in the hope that it will be useful,
- *     but WITHOUT ANY WARRANTY; without even the implied warranty of
- *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *     GNU General Public License for more details.
- *
- *     You should have received a copy of the GNU General Public License
- *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
- */
-
 import 'dart:async';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -27,9 +6,6 @@ import 'package:musify/main.dart';
 import 'package:musify/models/position_data.dart';
 import 'package:musify/services/lyrics/lyrics_models.dart';
 
-/// Shows time-synced lyrics: the current line is highlighted and kept in view,
-/// tapping a line seeks to it, and the timing can be nudged with +/- buttons
-/// when a lyrics file is slightly early or late.
 class SyncedLyricsView extends StatefulWidget {
   const SyncedLyricsView({super.key, required this.lyrics});
 
@@ -140,7 +116,7 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final textColor = colorScheme.onSecondaryContainer;
+    final textColor = Colors.white;
     final lines = _lines;
 
     return Column(
@@ -148,17 +124,14 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
         Expanded(
           child: NotificationListener<ScrollStartNotification>(
             onNotification: (notification) {
-              // Only a finger/mouse drag pauses auto-scroll, not our own
-              // ensureVisible animation (which has no drag details).
               if (notification.dragDetails != null) {
-                _autoScrollResumesAt = DateTime.now().add(_manualScrollPause);
+                _autoScrollResumesAt =
+                    DateTime.now().add(_manualScrollPause);
               }
               return false;
             },
             child: LayoutBuilder(
               builder: (context, constraints) {
-                // Blank space above and below lets the first and last lines
-                // reach the vertical middle of the card.
                 final edgePadding = constraints.maxHeight * 0.4;
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
@@ -178,7 +151,7 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
                           '© ${widget.lyrics.source}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: textColor.withValues(alpha: 0.5),
+                            color: textColor.withValues(alpha: 0.4),
                           ),
                         ),
                       ),
@@ -189,7 +162,7 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
             ),
           ),
         ),
-        _buildOffsetControls(textColor),
+        _buildOffsetControls(colorScheme.onSurfaceVariant),
       ],
     );
   }
@@ -208,9 +181,9 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
             fontSize: 20,
             height: 1.4,
             fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
-            color: baseColor.withValues(alpha: isActive ? 1 : 0.45),
+            color: baseColor.withValues(alpha: isActive ? 1 : 0.4),
           ),
-          textAlign: TextAlign.center,
+          textAlign: TextAlign.left,
           child: Text(line.text.isEmpty ? '♪' : line.text),
         ),
       ),

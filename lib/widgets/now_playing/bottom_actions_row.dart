@@ -1,24 +1,3 @@
-/*
- *     Copyright (C) 2026 Valeri Gokadze
- *
- *     Musify is free software: you can redistribute it and/or modify
- *     it under the terms of the GNU General Public License as published by
- *     the Free Software Foundation, either version 3 of the License, or
- *     (at your option) any later version.
- *
- *     Musify is distributed in the hope that it will be useful,
- *     but WITHOUT ANY WARRANTY; without even the implied warranty of
- *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *     GNU General Public License for more details.
- *
- *     You should have received a copy of the GNU General Public License
- *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
- */
-
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +21,7 @@ class BottomActionsRow extends StatefulWidget {
     required this.isLargeScreen,
     required this.lyricsController,
   });
+
   final MediaItem metadata;
   final double iconSize;
   final bool isLargeScreen;
@@ -62,7 +42,8 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
   void initState() {
     super.initState();
     if (isRadioStation) {
-      _songLikeStatus = ValueNotifier<bool>(isRadioStationLiked(audioId ?? ''));
+      _songLikeStatus =
+          ValueNotifier<bool>(isRadioStationLiked(audioId ?? ''));
       userLikedRadioStations.addListener(_syncRadioLikeStatus);
     } else {
       _songLikeStatus = ValueNotifier<bool>(isSongAlreadyLiked(audioId));
@@ -143,9 +124,8 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
     final l10n = context.l10n!;
 
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final responsiveIconSize = screenWidth < 360
-        ? widget.iconSize * 0.85
-        : widget.iconSize;
+    final responsiveIconSize =
+        screenWidth < 360 ? widget.iconSize * 0.85 : widget.iconSize;
 
     return StreamBuilder<List<Map>>(
       stream: audioHandler.queueAsMapStream,
@@ -164,10 +144,10 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
               onPressed: audioId == null
                   ? null
                   : () => _toggleOffline(
-                      _songOfflineStatus,
-                      audioId,
-                      widget.metadata,
-                    ),
+                        _songOfflineStatus,
+                        audioId,
+                        widget.metadata,
+                      ),
               tooltip: l10n.makeOffline,
             ),
           _buildSleepTimerButton(context, colorScheme, responsiveIconSize),
@@ -235,7 +215,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                     );
                   }
                 } catch (e) {
-                  _songLikeStatus.value = originalValue; // revert on failure
+                  _songLikeStatus.value = originalValue;
                   logger.log('Error toggling like status', error: e);
                 }
               },
@@ -244,14 +224,10 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
           ],
         ];
 
-        return Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.zero,
-          ),
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: actions,
           ),
         );
@@ -278,7 +254,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
             isActive ? activeIcon : icon,
             color: isActive
                 ? (activeColor ?? colorScheme.primary)
-                : colorScheme.onSurfaceVariant,
+                : Colors.white70,
           ),
           iconSize: size,
           tooltip: tooltip,
@@ -287,9 +263,6 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                 ? (activeColor ?? colorScheme.primary).withValues(alpha: 0.15)
                 : Colors.transparent,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
-            ),
           ),
           onPressed: onPressed,
         );
@@ -306,12 +279,11 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
     String? tooltip,
   }) {
     return IconButton(
-      icon: Icon(icon, color: colorScheme.onSurfaceVariant),
+      icon: Icon(icon, color: Colors.white70),
       iconSize: size,
       tooltip: tooltip,
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       onPressed: onPressed,
     );
@@ -331,9 +303,7 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
             isActive
                 ? FluentIcons.timer_24_filled
                 : FluentIcons.timer_24_regular,
-            color: isActive
-                ? colorScheme.primary
-                : colorScheme.onSurfaceVariant,
+            color: isActive ? Colors.white : Colors.white70,
           ),
           iconSize: size,
           tooltip: context.l10n!.sleepTimer,
@@ -342,9 +312,6 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                 ? colorScheme.primary.withValues(alpha: 0.15)
                 : Colors.transparent,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.zero,
-            ),
           ),
           onPressed: () {
             if (isActive) {
@@ -376,11 +343,9 @@ Future<void> _toggleOffline(
   try {
     final bool success;
     if (originalValue) {
-      success =
-          !(audioId == null) &&
-          await OfflinePlaylistService().removeSongFromOfflineAndResync(
-            audioId,
-          );
+      success = !(audioId == null) &&
+          await OfflinePlaylistService()
+              .removeSongFromOfflineAndResync(audioId);
     } else {
       success = await makeSongOffline(mediaItemToMap(metadata));
     }
