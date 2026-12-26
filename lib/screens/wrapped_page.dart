@@ -387,12 +387,12 @@ class _StoryCard extends StatelessWidget {
                       Row(
                         children: [
                           const ImageIcon(
-                            AssetImage('assets/icons/musify_icon.png'),
+                            AssetImage('assets/icons/jacklynmusic_icon.png'),
                             size: 18,
                           ),
                           const SizedBox(width: 6),
                           const Text(
-                            'Musify',
+                            'JakclynMusic',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,

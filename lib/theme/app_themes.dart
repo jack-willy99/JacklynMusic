@@ -5,7 +5,6 @@ import 'package:musify/services/settings_manager.dart';
 ThemeMode themeMode = getThemeMode(themeModeSetting);
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
-/// Gaya tema yang bisa dipilih user.
 enum AppThemeStyle {
   neoBrutalism,
   glassmorphism,
@@ -14,7 +13,6 @@ enum AppThemeStyle {
   neonDark,
 }
 
-/// Konstanta warna penanda tema, disimpan di Hive key `accentColor`.
 class AppThemeKeys {
   static const neoBrutalism = 0xFF00E676;
   static const glassmorphism = 0xFF38BDF8;
@@ -65,7 +63,9 @@ ThemeData _buildTheme({
     useMaterial3: true,
     brightness: brightness,
     fontFamily: 'Roboto',
-    scaffoldBackgroundColor: bg,
+    // Scaffold transparan agar ThemeBackground (gradient/dotgrid/radial) tembus!
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: Colors.transparent,
     colorScheme: scheme,
     cardColor: card,
     appBarTheme: AppBarTheme(
@@ -74,10 +74,15 @@ ThemeData _buildTheme({
       centerTitle: true,
       elevation: 0,
       scrolledUnderElevation: 0,
+      shape: borderWidth > 0 && radius == 0
+          ? Border(
+              bottom: BorderSide(color: border, width: borderWidth),
+            )
+          : null,
       titleTextStyle: TextStyle(
         color: appBarFg,
         fontSize: 20,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         letterSpacing: -0.3,
       ),
     ),
@@ -85,12 +90,53 @@ ThemeData _buildTheme({
       elevation: elevation,
       shadowColor: shadowColor,
       color: card,
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
         side: borderWidth > 0
             ? BorderSide(color: border, width: borderWidth)
             : BorderSide.none,
       ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: borderWidth > 0
+            ? BorderSide(color: border, width: borderWidth)
+            : BorderSide.none,
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(radius == 0 ? 0 : radius),
+        ),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius == 0 ? 0 : radius),
+      ),
+      iconColor: scheme.primary,
+      textColor: scheme.onSurface,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.onPrimary;
+        }
+        return scheme.onSurface;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return scheme.primary;
+        }
+        return scheme.surfaceContainerHighest;
+      }),
+      trackOutlineColor: WidgetStateProperty.all(border),
+      trackOutlineWidth: WidgetStateProperty.all(borderWidth > 0 ? 2.0 : 0.0),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -111,13 +157,14 @@ ThemeData _buildTheme({
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: card,
+      elevation: 0,
       indicatorColor: scheme.primary.withValues(
         alpha: brightness == Brightness.dark ? 0.25 : 0.2,
       ),
       indicatorShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius == 0 ? 0 : 16),
-        side: borderWidth > 1.5
-            ? BorderSide(color: border, width: 1.5)
+        side: borderWidth > 0
+            ? BorderSide(color: border, width: borderWidth)
             : BorderSide.none,
       ),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -147,10 +194,27 @@ ThemeData _buildTheme({
         ),
       ),
     ),
+    textTheme: TextTheme(
+      bodyLarge: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyMedium: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
+      titleMedium: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w800,
+      ),
+      titleLarge: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
   );
 }
 
-/// Tema berdasarkan [AppThemeStyle].
 ThemeData getAppTheme(
   ColorScheme colorScheme, {
   AppThemeStyle? style,

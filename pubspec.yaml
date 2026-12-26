@@ -70,7 +70,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/licenses/
-    - assets/icons/musify_icon.png
+    - assets/icons/jacklynmusic_icon.png
     - assets/icons/ic_launcher.png
 
   fonts:

@@ -518,7 +518,7 @@ class SettingsPage extends StatelessWidget {
           ),
           SizedBox(height: 4),
           Text(
-            'Source code : github.com/gokadzev/Musify',
+            'Source code : github.com/jack-willy99/JacklynMusic',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14),
           ),

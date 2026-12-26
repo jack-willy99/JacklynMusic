@@ -110,13 +110,13 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
         languageSetting = newLocale;
       }
       if (newAccentColor != null) {
-        if (systemColorStatus != null &&
-            useSystemColor.value != systemColorStatus) {
-          useSystemColor.value = systemColorStatus;
+        final effectiveUseSystem = systemColorStatus ?? false;
+        if (useSystemColor.value != effectiveUseSystem) {
+          useSystemColor.value = effectiveUseSystem;
           addOrUpdateData<bool>(
             'settings',
             'useSystemColor',
-            systemColorStatus,
+            effectiveUseSystem,
           );
         }
         primaryColorSetting = newAccentColor;
@@ -271,17 +271,24 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
       builder: (lightColorScheme, darkColorScheme) {
         final selectedScheme = isDark ? darkColorScheme : lightColorScheme;
 
-        final seed = primaryColorSetting;
+        // Paksa pakai primaryColorSetting (kunci tema) agar tidak ketimpa wallpaper
+        final themeColor = primaryColorSetting;
+        final isCustomTheme = AppThemeKeys.values.contains(
+          themeColor.toARGB32(),
+        );
+        final seed = (!isCustomTheme && useSystemColor.value && selectedScheme != null)
+            ? selectedScheme.primary
+            : themeColor;
+
         final colorScheme = ColorScheme.fromSeed(
-          seedColor: useSystemColor.value && selectedScheme != null
-              ? selectedScheme.primary
-              : seed,
+          seedColor: seed,
           brightness: brightness,
         );
 
         final baseTheme = _attachEffects(
           getAppTheme(
             colorScheme,
+            style: getThemeStyleFromColor(themeColor),
             useSystemColor: useSystemColor.value,
           ),
         );
