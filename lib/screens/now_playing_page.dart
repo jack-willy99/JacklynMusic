@@ -1,20 +1,3 @@
-/*
- *     Copyright (C) 2026 Valeri Gokadze
- *
- *     Musify is free software: you can redistribute it and/or modify
- *     it under the terms of the GNU General Public License as published by
- *     the Free Software Foundation, either version 3 of the License, or
- *     (at your option) any later version.
- *
- *     Musify is distributed in the hope that it will be useful,
- *     but WITHOUT ANY WARRANTY; without even the implied warranty of
- *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *     GNU General Public License for more details.
- *
- *     You should have received a copy of the GNU General Public License
- *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
-
 import 'dart:async';
 import 'dart:ui';
 
@@ -25,13 +8,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
+import 'package:musify/models/position_data.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/services/local_files_service.dart';
 import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
-import 'package:musify/theme/app_themes.dart';
-import 'package:musify/utilities/flutter_bottom_sheet.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/formatter.dart';
 import 'package:musify/utilities/mediaitem.dart';
@@ -49,67 +31,63 @@ class NowPlayingPage extends StatefulWidget {
 
 class _NowPlayingPageState extends State<NowPlayingPage> {
   bool _showLyrics = false;
-  final ValueNotifier<bool> _songLikeStatus = ValueNotifier(false);
-  final ValueNotifier<bool> _songOfflineStatus = ValueNotifier(false);
+  final ValueNotifier<bool> _likeNotifier = ValueNotifier(false);
+  final ValueNotifier<bool> _offlineNotifier = ValueNotifier(false);
   String? _lastAudioId;
-  double _dragValue = 0;
   bool _isDragging = false;
+  double _dragValue = 0;
 
   @override
   void initState() {
     super.initState();
-    userLikedSongsList.addListener(_syncLikeStatus);
-    userOfflineSongs.addListener(_syncOfflineStatus);
+    userLikedSongsList.addListener(_syncLike);
+    userOfflineSongs.addListener(_syncOffline);
   }
 
   @override
   void dispose() {
-    userLikedSongsList.removeListener(_syncLikeStatus);
-    userOfflineSongs.removeListener(_syncOfflineStatus);
-    _songLikeStatus.dispose();
-    _songOfflineStatus.dispose();
+    userLikedSongsList.removeListener(_syncLike);
+    userOfflineSongs.removeListener(_syncOffline);
+    _likeNotifier.dispose();
+    _offlineNotifier.dispose();
     super.dispose();
   }
 
-  void _syncLikeStatus() {
-    _songLikeStatus.value = isSongAlreadyLiked(_lastAudioId);
+  void _syncLike() {
+    _likeNotifier.value = isSongAlreadyLiked(_lastAudioId);
   }
 
-  void _syncOfflineStatus() {
-    _songOfflineStatus.value = isSongAlreadyOffline(_lastAudioId);
+  void _syncOffline() {
+    _offlineNotifier.value = isSongAlreadyOffline(_lastAudioId);
   }
 
-  void _syncStatusForSong(MediaItem? item) {
+  void _syncForSong(MediaItem? item) {
     final id = item?.extras?['ytid']?.toString();
     if (id == _lastAudioId) return;
     _lastAudioId = id;
-    _songLikeStatus.value = isSongAlreadyLiked(id);
-    _songOfflineStatus.value = isSongAlreadyOffline(id);
+    _likeNotifier.value = isSongAlreadyLiked(id);
+    _offlineNotifier.value = isSongAlreadyOffline(id);
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<MediaItem?>(
       stream: audioHandler.mediaItem,
-      builder: (context, mediaSnapshot) {
-        final mediaItem = mediaSnapshot.data;
-        _syncStatusForSong(mediaItem);
+      builder: (context, mediaSnap) {
+        final item = mediaSnap.data;
+        _syncForSong(item);
 
-        final title = mediaItem?.title ?? 'Unknown';
-        final artist = mediaItem?.artist ?? '';
-        final artwork = mediaItem?.artUri?.toString();
+        final title = item?.title ?? 'Unknown';
+        final artist = item?.artist ?? '';
+        final artwork = item?.artUri?.toString();
 
         return StreamBuilder<PlaybackState>(
           stream: audioHandler.playbackState,
-          builder: (context, stateSnapshot) {
-            final state = stateSnapshot.data;
+          builder: (context, stateSnap) {
+            final state = stateSnap.data;
             final playing = state?.playing ?? false;
             final position = state?.updatePosition ?? Duration.zero;
-            final duration = mediaItem?.duration ?? Duration.zero;
-            final repeatMode =
-                state?.repeatMode ?? AudioServiceRepeatMode.none;
-            final shuffleMode =
-                state?.shuffleMode ?? AudioServiceShuffleMode.none;
+            final duration = item?.duration ?? Duration.zero;
 
             return Scaffold(
               backgroundColor: const Color(0xFF0A0A0F),
@@ -118,34 +96,40 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 children: [
                   if (artwork != null && !_showLyrics)
                     Positioned.fill(
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 35, sigmaY: 35),
-                        child: CachedNetworkImage(
-                          imageUrl: artwork,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) =>
-                              const SizedBox.shrink(),
+                      child: IgnorePointer(
+                        child: ImageFiltered(
+                          imageFilter:
+                              ImageFilter.blur(sigmaX: 35, sigmaY: 35),
+                          child: CachedNetworkImage(
+                            imageUrl: artwork,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) =>
+                                const SizedBox.shrink(),
+                          ),
                         ),
                       ),
                     ),
                   Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: _showLyrics
-                              ? const [
-                                  Color(0xFF0A0A0F),
-                                  Color(0xFF0A0A0F),
-                                ]
-                              : [
-                                  Colors.black.withValues(alpha: 0.15),
-                                  Colors.black.withValues(alpha: 0.85),
-                                  const Color(0xFF0A0A0F),
-                                ],
-                          stops:
-                              _showLyrics ? null : const [0.0, 0.55, 1.0],
+                    child: IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: _showLyrics
+                                ? const [
+                                    Color(0xFF0A0A0F),
+                                    Color(0xFF0A0A0F),
+                                  ]
+                                : [
+                                    Colors.black.withValues(alpha: 0.10),
+                                    Colors.black.withValues(alpha: 0.80),
+                                    const Color(0xFF0A0A0F),
+                                  ],
+                            stops: _showLyrics
+                                ? null
+                                : const [0.0, 0.55, 1.0],
+                          ),
                         ),
                       ),
                     ),
@@ -154,23 +138,20 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     child: _showLyrics
                         ? _buildLyricsMode(
                             context,
-                            mediaItem,
+                            item,
                             title,
                             artist,
                             artwork,
-                            position,
                           )
                         : _buildNormalMode(
                             context,
-                            mediaItem,
+                            item,
                             title,
                             artist,
                             artwork,
                             position,
                             duration,
                             playing,
-                            repeatMode,
-                            shuffleMode,
                           ),
                   ),
                 ],
@@ -185,16 +166,16 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   // ================= MODE BIASA =================
   Widget _buildNormalMode(
     BuildContext context,
-    MediaItem? mediaItem,
+    MediaItem? item,
     String title,
     String artist,
     String? artwork,
     Duration position,
     Duration duration,
     bool playing,
-    AudioServiceRepeatMode repeatMode,
-    AudioServiceShuffleMode shuffleMode,
   ) {
+    final width = MediaQuery.sizeOf(context).width;
+    final artSize = (width - 56).clamp(180.0, 360.0);
     final maxMs = duration.inMilliseconds > 0
         ? duration.inMilliseconds.toDouble()
         : 1.0;
@@ -204,7 +185,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
 
     return Column(
       children: [
-        // Top bar: back + menu 3 titik
+        // Top bar
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Row(
@@ -222,249 +203,242 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                   FluentIcons.more_vertical_24_regular,
                   color: Colors.white,
                 ),
-                onPressed: () => _showSongMenu(context, mediaItem),
+                onPressed: () => _showSongMenu(context, item),
               ),
             ],
           ),
         ),
-        const Spacer(),
 
-        // Thumbnail pas di tengah
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: artwork != null
-                  ? CachedNetworkImage(
-                      imageUrl: artwork,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          const NullArtworkWidget(iconSize: 60),
-                    )
-                  : const NullArtworkWidget(iconSize: 60),
+        // Semua konten atas mulai dari sini (thumbnail paling atas)
+        Expanded(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 6),
+                Center(
+                  child: SizedBox(
+                    width: artSize,
+                    height: artSize,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: artwork != null
+                          ? CachedNetworkImage(
+                              imageUrl: artwork,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, __, ___) =>
+                                  const NullArtworkWidget(iconSize: 60),
+                            )
+                          : const NullArtworkWidget(iconSize: 60),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+
+                // Judul + artis + love
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _likeNotifier,
+                        builder: (_, isLiked, __) => IconButton(
+                          icon: Icon(
+                            isLiked
+                                ? FluentIcons.heart_24_filled
+                                : FluentIcons.heart_24_regular,
+                            color: Colors.white,
+                            size: 26,
+                          ),
+                          onPressed: () => _toggleLike(item),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Preview 2 baris lirik aktif
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: _LyricPreview(item: item),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Slider
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          trackHeight: 4,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 7,
+                          ),
+                          activeTrackColor: Colors.white,
+                          inactiveTrackColor: Colors.white24,
+                          thumbColor: Colors.white,
+                          overlayColor: Colors.white24,
+                        ),
+                        child: Slider(
+                          min: 0,
+                          max: maxMs,
+                          value: sliderValue,
+                          onChangeStart: (v) {
+                            setState(() {
+                              _isDragging = true;
+                              _dragValue = v;
+                            });
+                          },
+                          onChanged: (v) {
+                            setState(() => _dragValue = v);
+                          },
+                          onChangeEnd: (v) {
+                            setState(() => _isDragging = false);
+                            unawaited(
+                              audioHandler
+                                  .seek(Duration(milliseconds: v.round())),
+                            );
+                          },
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              formatDuration(
+                                _isDragging
+                                    ? _dragValue.round() ~/ 1000
+                                    : position.inSeconds,
+                              ),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              formatDuration(duration.inSeconds),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Kontrol utama
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const _ShuffleButton(size: 24),
+                      IconButton(
+                        icon: const Icon(
+                          FluentIcons.previous_24_filled,
+                          color: Colors.white,
+                          size: 32,
+                        ),
+                        onPressed: () => unawaited(
+                          audioHandler.skipToPrevious(
+                            playWhenReady:
+                                audioHandler.shouldContinuePlayback,
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          if (playing) {
+                            unawaited(audioHandler.pause());
+                          } else {
+                            unawaited(audioHandler.play());
+                          }
+                        },
+                        child: Container(
+                          width: 66,
+                          height: 66,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            playing
+                                ? FluentIcons.pause_24_filled
+                                : FluentIcons.play_24_filled,
+                            color: Colors.black,
+                            size: 34,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(
+                          FluentIcons.next_24_filled,
+                          color: Colors.white,
+                          size: 32,
+                        ),
+                        onPressed: () => unawaited(
+                          audioHandler.skipToNext(
+                            playWhenReady:
+                                audioHandler.shouldContinuePlayback,
+                          ),
+                        ),
+                      ),
+                      const _RepeatButton(size: 24),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 24),
 
-        // Judul + artis + tombol love (fungsi liked song asli)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              ValueListenableBuilder<bool>(
-                valueListenable: _songLikeStatus,
-                builder: (_, isLiked, __) => IconButton(
-                  icon: Icon(
-                    isLiked
-                        ? FluentIcons.heart_24_filled
-                        : FluentIcons.heart_24_regular,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                  onPressed: () => _toggleLike(mediaItem),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        // Preview 2 baris lirik aktif + slider + waktu
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _LyricPreview(
-                title: title,
-                artist: artist,
-                mediaItem: mediaItem,
-                position: position,
-              ),
-              const SizedBox(height: 6),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 4,
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 7,
-                  ),
-                  activeTrackColor: Colors.white,
-                  inactiveTrackColor: Colors.white24,
-                  thumbColor: Colors.white,
-                  overlayColor: Colors.white24,
-                ),
-                child: Slider(
-                  min: 0,
-                  max: maxMs,
-                  value: sliderValue,
-                  onChangeStart: (v) {
-                    setState(() {
-                      _isDragging = true;
-                      _dragValue = v;
-                    });
-                  },
-                  onChanged: (v) {
-                    setState(() => _dragValue = v);
-                  },
-                  onChangeEnd: (v) {
-                    setState(() => _isDragging = false);
-                    audioHandler.seek(Duration(milliseconds: v.round()));
-                  },
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    formatDuration(
-                      _isDragging
-                          ? _dragValue.round() ~/ 1000
-                          : position.inSeconds,
-                    ),
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    formatDuration(duration.inSeconds),
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 10),
-
-        // Tombol kontrol utama
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: Icon(
-                  shuffleMode == AudioServiceShuffleMode.all
-                      ? FluentIcons.arrow_shuffle_24_filled
-                      : FluentIcons.arrow_shuffle_24_regular,
-                  color: shuffleMode == AudioServiceShuffleMode.all
-                      ? Colors.white
-                      : Colors.white70,
-                ),
-                onPressed: () {
-                  audioHandler.setShuffleMode(
-                    shuffleMode == AudioServiceShuffleMode.all
-                        ? AudioServiceShuffleMode.none
-                        : AudioServiceShuffleMode.all,
-                  );
-                },
-              ),
-              IconButton(
-                icon: const Icon(
-                  FluentIcons.previous_24_filled,
-                  color: Colors.white,
-                  size: 32,
-                ),
-                onPressed: () => audioHandler.skipToPrevious(
-                  playWhenReady: audioHandler.shouldContinuePlayback,
-                ),
-              ),
-              GestureDetector(
-                onTap: () =>
-                    playing ? audioHandler.pause() : audioHandler.play(),
-                child: Container(
-                  width: 68,
-                  height: 68,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    playing
-                        ? FluentIcons.pause_24_filled
-                        : FluentIcons.play_24_filled,
-                    color: Colors.black,
-                    size: 34,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(
-                  FluentIcons.next_24_filled,
-                  color: Colors.white,
-                  size: 32,
-                ),
-                onPressed: () => audioHandler.skipToNext(
-                  playWhenReady: audioHandler.shouldContinuePlayback,
-                ),
-              ),
-              IconButton(
-                icon: Icon(
-                  repeatMode == AudioServiceRepeatMode.one
-                      ? FluentIcons.arrow_repeat_1_24_filled
-                      : repeatMode == AudioServiceRepeatMode.all
-                          ? FluentIcons.arrow_repeat_all_24_filled
-                          : FluentIcons.arrow_repeat_all_24_regular,
-                  color: repeatMode == AudioServiceRepeatMode.none
-                      ? Colors.white70
-                      : Colors.white,
-                ),
-                onPressed: () {
-                  final next = switch (repeatMode) {
-                    AudioServiceRepeatMode.none => AudioServiceRepeatMode.all,
-                    AudioServiceRepeatMode.all => AudioServiceRepeatMode.one,
-                    _ => AudioServiceRepeatMode.none,
-                  };
-                  audioHandler.setRepeatMode(next);
-                },
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        // Bottom actions: timer, add playlist, queue, lyrics
-        _buildBottomActions(context, mediaItem),
-        const SizedBox(height: 10),
+        // Bottom actions dipaku di bawah
+        _buildBottomActions(context, item),
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -472,11 +446,10 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   // ================= MODE LIRIK =================
   Widget _buildLyricsMode(
     BuildContext context,
-    MediaItem? mediaItem,
+    MediaItem? item,
     String title,
     String artist,
     String? artwork,
-    Duration position,
   ) {
     return Column(
       children: [
@@ -539,26 +512,25 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           ),
         ),
         Expanded(
-          child: _RealLyricsView(mediaItem: mediaItem),
+          child: _LyricsPanel(mediaItem: item),
         ),
-        _buildBottomActions(context, mediaItem),
-        const SizedBox(height: 10),
+        _buildBottomActions(context, item),
+        const SizedBox(height: 12),
       ],
     );
   }
 
   // ================= BOTTOM ACTIONS =================
-  Widget _buildBottomActions(BuildContext context, MediaItem? mediaItem) {
-    final audioId = mediaItem?.extras?['ytid']?.toString();
+  Widget _buildBottomActions(BuildContext context, MediaItem? item) {
+    final audioId = item?.extras?['ytid']?.toString();
     final isLocal = isLocalSongId(audioId);
-    final isRadio = mediaItem?.extras?['isLive'] == true;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 1. Sleep timer
+          // Sleep timer
           IconButton(
             icon: const Icon(
               FluentIcons.timer_24_regular,
@@ -566,36 +538,43 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             ),
             onPressed: () => _showSleepTimerDialog(context),
           ),
-          // 2. Add to playlist
-          if (!offlineMode.value && !isRadio && !isLocal)
+
+          // Add to playlist
+          if (!offlineMode.value && !isLocal)
             IconButton(
               icon: const Icon(
                 FluentIcons.album_add_24_regular,
                 color: Colors.white70,
               ),
               onPressed: () {
-                if (mediaItem != null) {
+                if (item != null) {
                   showAddToPlaylistDialog(
                     context,
-                    song: mediaItemToMap(mediaItem),
+                    song: mediaItemToMap(item),
                   );
                 }
               },
             )
           else
             const SizedBox(width: 48),
-          // 3. Queue
+
+          // Queue — pakai showModalBottomSheet langsung
           IconButton(
             icon: const Icon(
               FluentIcons.text_bullet_list_ltr_24_regular,
               color: Colors.white70,
             ),
-            onPressed: () => showCustomBottomSheet(
-              context,
-              const QueueWidget(isBottomSheet: true),
-            ),
+            onPressed: () {
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (_) => const QueueWidget(isBottomSheet: true),
+              );
+            },
           ),
-          // 4. Lyrics toggle
+
+          // Lyrics toggle
           IconButton(
             icon: Icon(
               _showLyrics
@@ -611,10 +590,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   }
 
   // ================= MENU 3 TITIK =================
-  void _showSongMenu(BuildContext context, MediaItem? mediaItem) {
-    if (mediaItem == null) return;
-    final audioId = mediaItem.extras?['ytid']?.toString();
-    final artist = mediaItem.artist?.trim() ?? '';
+  void _showSongMenu(BuildContext context, MediaItem? item) {
+    if (item == null) return;
+    final artist = item.artist?.trim() ?? '';
 
     showModalBottomSheet<void>(
       context: context,
@@ -637,14 +615,14 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               ),
               onTap: () async {
                 Navigator.pop(ctx);
-                await audioHandler.playNext(mediaItemToMap(mediaItem));
+                await audioHandler.playNext(mediaItemToMap(item));
                 if (context.mounted) {
                   showToast(context, context.l10n!.songAdded);
                 }
               },
             ),
             ValueListenableBuilder<bool>(
-              valueListenable: _songOfflineStatus,
+              valueListenable: _offlineNotifier,
               builder: (_, isOffline, __) => ListTile(
                 leading: Icon(
                   isOffline
@@ -658,7 +636,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await _toggleOffline(mediaItem);
+                  await _toggleOffline(item);
                 },
               ),
             ),
@@ -680,7 +658,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     context.push(
                       path,
                       extra: {
-                        'ytid': mediaItem.extras?['artistId'] ?? artist,
+                        'ytid': item.extras?['artistId'] ?? artist,
                         'title': artist,
                         'isArtist': true,
                         'list': [],
@@ -690,19 +668,21 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 },
               ),
             ValueListenableBuilder<bool>(
-              valueListenable: _songLikeStatus,
+              valueListenable: _likeNotifier,
               builder: (_, isLiked, __) => ListTile(
                 leading: const Icon(
                   FluentIcons.heart_24_regular,
                   color: Colors.white,
                 ),
                 title: Text(
-                  isLiked ? 'Remove from liked songs' : 'Add to liked song',
+                  isLiked
+                      ? 'Remove from liked songs'
+                      : 'Add to liked song',
                   style: const TextStyle(color: Colors.white),
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await _toggleLike(mediaItem);
+                  await _toggleLike(item);
                 },
               ),
             ),
@@ -719,28 +699,26 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 Navigator.pop(ctx);
                 showAddToPlaylistDialog(
                   context,
-                  song: mediaItemToMap(mediaItem),
+                  song: mediaItemToMap(item),
                 );
               },
             ),
-            if (audioId != null)
-              const SizedBox.shrink(),
           ],
         ),
       ),
     );
   }
 
-  Future<void> _toggleLike(MediaItem? mediaItem) async {
-    final id = mediaItem?.extras?['ytid']?.toString();
+  Future<void> _toggleLike(MediaItem? item) async {
+    final id = item?.extras?['ytid']?.toString();
     if (id == null) return;
-    final original = _songLikeStatus.value;
-    _songLikeStatus.value = !original;
+    final original = _likeNotifier.value;
+    _likeNotifier.value = !original;
     try {
       await updateSongLikeStatus(
         id,
         !original,
-        songData: mediaItemToMap(mediaItem!),
+        songData: mediaItemToMap(item!),
       );
       if (mounted) {
         showToast(
@@ -749,15 +727,15 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
           duration: const Duration(seconds: 1),
         );
       }
-    } catch (e) {
-      _songLikeStatus.value = original;
+    } catch (_) {
+      _likeNotifier.value = original;
     }
   }
 
-  Future<void> _toggleOffline(MediaItem mediaItem) async {
-    final id = mediaItem.extras?['ytid']?.toString();
-    final original = _songOfflineStatus.value;
-    _songOfflineStatus.value = !original;
+  Future<void> _toggleOffline(MediaItem item) async {
+    final id = item.extras?['ytid']?.toString();
+    final original = _offlineNotifier.value;
+    _offlineNotifier.value = !original;
     try {
       final bool success;
       if (original) {
@@ -765,55 +743,28 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             await OfflinePlaylistService()
                 .removeSongFromOfflineAndResync(id);
       } else {
-        success = await makeSongOffline(mediaItemToMap(mediaItem));
+        success = await makeSongOffline(mediaItemToMap(item));
       }
-      if (!success) _songOfflineStatus.value = original;
+      if (!success) _offlineNotifier.value = original;
     } catch (_) {
-      _songOfflineStatus.value = original;
+      _offlineNotifier.value = original;
     }
   }
 
   // ================= SLEEP TIMER =================
   void _showSleepTimerDialog(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     showDialog<void>(
       context: context,
-      builder: (context) {
-        final duration = sleepTimerNotifier.value ?? Duration.zero;
-        var hours = duration.inMinutes ~/ 60;
-        var minutes = duration.inMinutes % 60;
-
+      builder: (ctx) {
+        var hours = 0;
+        var minutes = 0;
         return StatefulBuilder(
-          builder: (context, setState) {
+          builder: (ctx, setDialogState) {
             return AlertDialog(
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    FluentIcons.timer_24_regular,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    context.l10n!.sleepTimer,
-                    style: TextStyle(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
+              title: Text(ctx.l10n!.sleepTimer),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    context.l10n!.selectDuration,
-                    style: TextStyle(
-                      color: colorScheme.onSurfaceVariant,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -823,7 +774,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         (mins) => ActionChip(
                           label: Text('$mins min'),
                           onPressed: () {
-                            setState(() {
+                            setDialogState(() {
                               hours = mins ~/ 60;
                               minutes = mins % 60;
                             });
@@ -831,34 +782,29 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         ),
                       ),
                       ActionChip(
-                        label: Text(context.l10n!.endOfSong),
+                        label: Text(ctx.l10n!.endOfSong),
                         onPressed: () {
                           audioHandler.setSleepTimerEndOfSong();
-                          Navigator.pop(context);
+                          Navigator.pop(ctx);
                         },
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '${hours.toString().padLeft(2, '0')} : '
-                        '${minutes.toString().padLeft(2, '0')}',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    '${hours.toString().padLeft(2, '0')} : '
+                    '${minutes.toString().padLeft(2, '0')}',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(context.l10n!.cancel),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(ctx.l10n!.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -866,9 +812,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     if (d.inSeconds > 0) {
                       audioHandler.setSleepTimer(d);
                     }
-                    Navigator.pop(context);
+                    Navigator.pop(ctx);
                   },
-                  child: Text(context.l10n!.setTimer),
+                  child: Text(ctx.l10n!.setTimer),
                 ),
               ],
             );
@@ -879,124 +825,88 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   }
 }
 
-/// Preview 2 baris lirik aktif di mode biasa.
-class _LyricPreview extends StatefulWidget {
-  const _LyricPreview({
-    required this.title,
-    required this.artist,
-    required this.mediaItem,
-    required this.position,
-  });
+// ================= BUTTONS =================
+class _ShuffleButton extends StatelessWidget {
+  const _ShuffleButton({required this.size});
+  final double size;
 
-  final String title;
-  final String artist;
-  final MediaItem? mediaItem;
-  final Duration position;
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: shuffleNotifier,
+      builder: (_, value, __) {
+        return IconButton(
+          icon: Icon(
+            value
+                ? FluentIcons.arrow_shuffle_24_filled
+                : FluentIcons.arrow_shuffle_24_regular,
+            color: value ? Colors.white : Colors.white70,
+          ),
+          iconSize: size,
+          onPressed: () {
+            final next = !value;
+            shuffleNotifier.value = next;
+            unawaited(
+              audioHandler.setShuffleMode(
+                next
+                    ? AudioServiceShuffleMode.all
+                    : AudioServiceShuffleMode.none,
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _RepeatButton extends StatelessWidget {
+  const _RepeatButton({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<AudioServiceRepeatMode>(
+      valueListenable: repeatNotifier,
+      builder: (_, repeatMode, __) {
+        return IconButton(
+          icon: Icon(
+            repeatMode == AudioServiceRepeatMode.one
+                ? FluentIcons.arrow_repeat_1_24_filled
+                : repeatMode == AudioServiceRepeatMode.all
+                    ? FluentIcons.arrow_repeat_all_24_filled
+                    : FluentIcons.arrow_repeat_all_24_regular,
+            color: repeatMode == AudioServiceRepeatMode.none
+                ? Colors.white70
+                : Colors.white,
+          ),
+          iconSize: size,
+          onPressed: () {
+            final next = switch (repeatMode) {
+              AudioServiceRepeatMode.none => AudioServiceRepeatMode.all,
+              AudioServiceRepeatMode.all => AudioServiceRepeatMode.one,
+              _ => AudioServiceRepeatMode.none,
+            };
+            repeatNotifier.value = next;
+            unawaited(audioHandler.setRepeatMode(next));
+          },
+        );
+      },
+    );
+  }
+}
+
+// ================= LYRIC PREVIEW =================
+class _LyricPreview extends StatefulWidget {
+  const _LyricPreview({required this.item});
+
+  final MediaItem? item;
 
   @override
   State<_LyricPreview> createState() => _LyricPreviewState();
 }
 
 class _LyricPreviewState extends State<_LyricPreview> {
-  String? _key;
-  List<dynamic> _lines = const [];
-
-  @override
-  void didUpdateWidget(covariant _LyricPreview oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final newKey = '${widget.artist}-${widget.title}';
-    if (newKey != _key) {
-      _key = newKey;
-      _load();
-    }
-  }
-
-  Future<void> _load() async {
-    final lyrics = await getSongLyricsResult(
-      widget.artist,
-      widget.title,
-      duration: widget.mediaItem?.duration,
-      album: widget.mediaItem?.album,
-    );
-    if (!mounted) return;
-    setState(() {
-      _lines = lyrics?.synced ?? const [];
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_lines.isEmpty) {
-      return const SizedBox(height: 34);
-    }
-    int active = 0;
-    for (var i = 0; i < _lines.length; i++) {
-      if (_lines[i].start <= widget.position) {
-        active = i;
-      } else {
-        break;
-      }
-    }
-    final current = _lines[active].text as String? ?? '';
-    final next = active + 1 < _lines.length
-        ? (_lines[active + 1].text as String? ?? '')
-        : '';
-
-    return SizedBox(
-      height: 34,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            current,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (next.isNotEmpty)
-            Text(
-              next,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.45),
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Menampilkan lirik asli lagu, dengan efek blur bertingkat.
-class _RealLyricsView extends StatelessWidget {
-  const _RealLyricsView({required this.mediaItem});
-
-  final MediaItem? mediaItem;
-
-  @override
-  Widget build(BuildContext context) {
-    return _LyricsLoader(mediaItem: mediaItem);
-  }
-}
-
-class _LyricsLoader extends StatefulWidget {
-  const _LyricsLoader({required this.mediaItem});
-
-  final MediaItem? mediaItem;
-
-  @override
-  State<_LyricsLoader> createState() => _LyricsLoaderState();
-}
-
-class _LyricsLoaderState extends State<_LyricsLoader> {
   String? _key;
   Future<dynamic>? _future;
 
@@ -1007,7 +917,111 @@ class _LyricsLoaderState extends State<_LyricsLoader> {
   }
 
   @override
-  void didUpdateWidget(covariant _LyricsLoader oldWidget) {
+  void didUpdateWidget(covariant _LyricPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _load();
+  }
+
+  void _load() {
+    final title = widget.item?.title ?? '';
+    final artist = widget.item?.artist ?? '';
+    final key = '$artist-$title';
+    if (key == _key) return;
+    _key = key;
+    _future = getSongLyricsResult(
+      artist,
+      title,
+      duration: widget.item?.duration,
+      album: widget.item?.album,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<dynamic>(
+      future: _future,
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const SizedBox(height: 36);
+        }
+        final lyrics = snap.data;
+        if (lyrics == null || lyrics.isEmpty == true) {
+          return const SizedBox(height: 36);
+        }
+
+        return StreamBuilder<PositionData>(
+          stream: audioHandler.positionDataStream,
+          builder: (context, posSnap) {
+            final pos = posSnap.data?.position ?? Duration.zero;
+            final idx = lyrics.lineIndexAt(pos);
+            final lines = lyrics.synced as List<dynamic>? ?? const [];
+            if (lines.isEmpty) return const SizedBox(height: 36);
+
+            final safeIdx = idx.clamp(0, lines.length - 1);
+            final current = lines[safeIdx].text as String? ?? '';
+            final next = safeIdx + 1 < lines.length
+                ? lines[safeIdx + 1].text as String? ?? ''
+                : '';
+
+            return SizedBox(
+              height: 36,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    current,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (next.isNotEmpty)
+                    Text(
+                      next,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.45),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+// ================= LYRICS PANEL =================
+class _LyricsPanel extends StatefulWidget {
+  const _LyricsPanel({required this.mediaItem});
+
+  final MediaItem? mediaItem;
+
+  @override
+  State<_LyricsPanel> createState() => _LyricsPanelState();
+}
+
+class _LyricsPanelState extends State<_LyricsPanel> {
+  String? _key;
+  Future<dynamic>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LyricsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     _load();
   }
@@ -1030,13 +1044,13 @@ class _LyricsLoaderState extends State<_LyricsLoader> {
   Widget build(BuildContext context) {
     return FutureBuilder<dynamic>(
       future: _future,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+      builder: (context, snap) {
+        if (!snap.hasData) {
           return const Center(
             child: CircularProgressIndicator(color: Colors.white70),
           );
         }
-        final lyrics = snapshot.data;
+        final lyrics = snap.data;
         if (lyrics == null || lyrics.isEmpty == true) {
           return const Center(
             child: Text(
